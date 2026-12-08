@@ -1,0 +1,15 @@
+{
+  "name": "TIC - The Inner Circle",
+  "short_name": "TIC",
+  "lang": "id",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020812",
+  "theme_color": "#020812",
+  "icons": [
+    { "src": "ikon-penguin.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "ikon-penguin.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
