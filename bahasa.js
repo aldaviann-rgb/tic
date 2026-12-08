@@ -99,4 +99,74 @@
     'Gagal menyalin. Blok kodenya lalu salin manual.': ['Could not copy. Select the code and copy it yourself.', '复制失败，请手动选中代码复制。'],
     'Gagal mengeluarkan. Coba lagi.': ['Could not remove. Try again.', '移除失败，请重试。'],
     'Nama gagal disimpan. Coba lagi.': ['Name not saved. Try again.', '名字保存失败，请重试。'],
-    'Email ini tidak bisa dipakai.': ['This email cannot be used.',
+    'Email ini tidak bisa dipakai.': ['This email cannot be used.', '\u6b64\u90ae\u7bb1\u65e0\u6cd5\u4f7f\u7528\u3002'],
+    'Email gagal ditambahkan. Coba lagi.': ['Email not added. Try again.', '\u90ae\u7bb1\u6dfb\u52a0\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002']
+  };
+  const pola = [
+    [/^(\d+) online$/, '$1 online', '$1 \u4eba\u5728\u7ebf'],
+    [/^(.+) \(kamu\)$/, '$1 (you)', '$1\uff08\u4f60\uff09'],
+    [/^(\d+) orang sedang mengetik\u2026$/, '$1 people are typing\u2026', '$1 \u4eba\u6b63\u5728\u8f93\u5165\u2026'],
+    [/^(.+, .+) sedang mengetik\u2026$/, '$1 are typing\u2026', '$1 \u6b63\u5728\u8f93\u5165\u2026'],
+    [/^(.+) sedang mengetik\u2026$/, '$1 is typing\u2026', '$1 \u6b63\u5728\u8f93\u5165\u2026'],
+    [/^Merekam (\d+) dari 60 detik$/, 'Recording, $1 of 60 seconds', '\u5f55\u97f3\u4e2d $1 / 60 \u79d2'],
+    [/^Panggilan grup, (\d+) orang$/, 'Group call, $1 people', '\u7fa4\u7ec4\u901a\u8bdd\uff0c$1 \u4eba'],
+    [/^(.+) memanggil\u2026$/, '$1 calling\u2026', '$1 \u6b63\u5728\u547c\u53eb\u2026'],
+    [/^(.+) sedang di panggilan$/, 'In a call: $1', '\u901a\u8bdd\u4e2d\uff1a$1'],
+    [/^Membalas (.+?): ([^]*)$/, 'Replying to $1: $2', '\u56de\u590d $1\uff1a$2'],
+    [/^Login gagal \((.+)\)\. Coba lagi\.$/, 'Login failed ($1). Try again.', '\u767b\u5f55\u5931\u8d25\uff08$1\uff09\uff0c\u8bf7\u91cd\u8bd5\u3002'],
+    [/^Grup ini belum punya admin\..* login sebagai (.+)\.$/, 'This group has no admin yet. The admin decides who can come in. You are logged in as $1.', '\u7fa4\u7ec4\u8fd8\u6ca1\u6709\u7ba1\u7406\u5458\u3002\u7ba1\u7406\u5458\u51b3\u5b9a\u8c01\u53ef\u4ee5\u8fdb\u5165\u3002\u4f60\u5f53\u524d\u767b\u5f55\u7684\u662f $1\u3002'],
+    [/^Minta admin menambahkan email ini: (.+?)\. Halaman.*$/, 'Ask the admin to add this email: $1. This page opens by itself once you are added.', '\u8bf7\u8ba9\u7ba1\u7406\u5458\u6dfb\u52a0\u6b64\u90ae\u7bb1\uff1a$1\u3002\u6dfb\u52a0\u540e\u9875\u9762\u4f1a\u81ea\u52a8\u6253\u5f00\u3002']
+  ];
+  const isiKutipan = { 'Foto': ['Photo', '\u7167\u7247'], 'Pesan suara': ['Voice message', '\u8bed\u97f3\u6d88\u606f'], '[kode]': ['[code]', '[\u4ee3\u7801]'] };
+  const arti = s => {
+    const k = s.trim();
+    if (Object.hasOwn(kata, k)) return s.replace(k, () => kata[k][no]);
+    for (const p of pola) if (p[0].test(k)) return k.replace(p[0], p[no + 1]);
+    return s;
+  };
+  const teks = n => {
+    const p = n.parentElement;
+    if (p === null || p.closest('script,style,textarea,.bahasa')) return;
+    if (p.closest('.txt') && p.closest('.kode>div') === null) return;
+    let baru;
+    if (p.matches('.quote')) {
+      const k = n.data.slice(2);
+      baru = n.data.startsWith(': ') && Object.hasOwn(isiKutipan, k) ? ': ' + isiKutipan[k][no] : n.data;
+    } else if (p.matches('.nick,.quote span,.tile:not(.me) b')) baru = n.data === 'Mantan anggota' ? kata[n.data][no] : n.data;
+    else baru = arti(n.data);
+    if (baru === n.data) return;
+    n.data = baru;
+  };
+  const atribut = e => { for (const a of ['title', 'placeholder', 'aria-label']) if (e.hasAttribute(a)) { const v = e.getAttribute(a), b = arti(v); if (b === v) continue; e.setAttribute(a, b); } };
+  const semua = n => {
+    if (n.nodeType === 3) return teks(n);
+    if (n.nodeType === 1) { atribut(n); n.querySelectorAll('[title],[placeholder],[aria-label]').forEach(atribut); const w = document.createTreeWalker(n, 4); while (w.nextNode()) teks(w.currentNode); }
+  };
+  const gaya = document.createElement('style');
+  gaya.textContent = '.bahasa{display:flex;gap:8px}#gate .bahasa{justify-content:center}#gate .bahasa button,.bahasa button{width:auto;min-height:36px;padding:5px 12px;font-size:13px}.bahasa [aria-pressed=true]{border-color:var(--amber);color:var(--amber)}';
+  document.head.append(gaya);
+  const pilih = () => {
+    const d = document.createElement('div');
+    d.className = 'bahasa';
+    for (const [k, n] of [['id', 'Indonesia'], ['en', 'English'], ['zh', '\u4e2d\u6587']]) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', String(k === lang));
+      b.onclick = () => {
+        if (k === lang) return;
+        if (document.getElementById('callCtl').hidden === false) { document.getElementById('dlgErr').textContent = 'Keluar dari panggilan dulu untuk ganti bahasa.'; return; }
+        try { localStorage.setItem('tic-bahasa', k); } catch (e) {}
+        location.reload();
+      };
+      d.append(b);
+    }
+    return d;
+  };
+  document.getElementById('gate').append(pilih());
+  const bagian = document.createElement('section'), judul = document.createElement('h2');
+  judul.textContent = 'Bahasa';
+  bagian.append(judul, pilih());
+  document.getElementById('admin').before(bagian);
+  if (no === -1) return;
+  semua(document.body);
+  new MutationObserver(l => { for (const m of l) { if (m.type === 'attributes') atribut(m.target); else m.addedNodes.forEach(semua); } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
+})();

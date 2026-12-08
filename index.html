@@ -338,7 +338,7 @@ function build(m){
   rep.onclick=()=>{S.reply={uid:m.uid,text:preview(m)};$('replyBar').hidden=false;$('replyBar').firstElementChild.textContent='Membalas '+nameOf(m.uid)+': '+S.reply.text;$('input').focus()};
   acts.append(rep);
   if(m.uid===S.me||S.owner){const x=el('button','plain','Hapus');x.onclick=e=>{e.stopPropagation();if(x.dataset.ok)be.del(m.id).catch(()=>err('Pesan gagal dihapus. Coba lagi.'));else{x.dataset.ok=1;x.textContent='Yakin hapus?';setTimeout(()=>{delete x.dataset.ok;x.textContent='Hapus'},3000)}};acts.append(x)}
-  meta.append(dot,nick,el('span','hash',hashOf(m.id)),el('time','time',new Date(m.at).toLocaleTimeString(ticLocale,{hour:'2-digit',minute:'2-digit'})));
+  meta.append(dot,nick,el('span','hash',hashOf(m.id)),el('time','time',new Date(m.at).toLocaleTimeString(window.ticLocale,{hour:'2-digit',minute:'2-digit'})));
   row.append(el('span','g'),meta,body,acts);paint(row);
   row.onclick=e=>{if(e.target.closest('a,button,audio,img'))return;const on=row.classList.contains('sel');log.querySelector('.sel')?.classList.remove('sel');if(!on&&!fine)row.classList.add('sel')};
   return row;
@@ -354,7 +354,7 @@ function regroup(){
   let p=null;
   for(const row of log.querySelectorAll('.row')){
     const m=S.msgs.get(row.id.slice(1)),day=new Date(m.at).toDateString(),nd=!p||new Date(p.at).toDateString()!==day;
-    if(nd)row.dataset.day=new Date(m.at).toLocaleDateString(ticLocale,{weekday:'long',day:'numeric',month:'long',year:'numeric'});else delete row.dataset.day;
+    if(nd)row.dataset.day=new Date(m.at).toLocaleDateString(window.ticLocale,{weekday:'long',day:'numeric',month:'long',year:'numeric'});else delete row.dataset.day;
     p=m;
   }
   $('empty').hidden=S.msgs.size>0;
