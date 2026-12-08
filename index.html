@@ -175,7 +175,7 @@ dialog li span:first-child{min-width:0;overflow-wrap:anywhere}
   <div class="foot"><button id="out">Keluar akun</button><button id="close">Tutup</button></div>
 </dialog>
 <dialog id="zoom" aria-label="Foto"><img alt="Foto ukuran penuh"></dialog>
-<script src="config.js"></script>
+<script src="config.js"></script><script src="login.js"></script>
 <script type="module">
 const $=id=>document.getElementById(id), cfg=window.FIREBASE_CONFIG||{}, PAGE=50;
 const S={me:null,owner:false,profiles:{},presence:{},typing:{},msgs:new Map(),reply:null,unread:0};
@@ -208,7 +208,7 @@ async function firebaseBackend(){
   const val=(p,fn)=>D.onValue(r(p),s=>fn(s.val()||{}),()=>{});
   const row=s=>({id:s.key,...s.val()});
   const be={
-    login(){const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return U.signInWithPopup(auth,p)},
+    login(){if(window.ticLogin)return ticLogin.mulai();const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return U.signInWithPopup(auth,p)},
     async logout(){try{if(entered&&S.net){await leaveCall();await Promise.all([conn&&D.remove(conn),D.remove(r('typing/'+S.me))])}}catch{}await U.signOut(auth)},
     send(m,media){
       const id=D.push(r('messages')).key,u={['messages/'+id]:{...m,uid:S.me,at:D.serverTimestamp()}};
@@ -266,8 +266,8 @@ async function firebaseBackend(){
       else gate('Belum terdaftar','Minta admin menambahkan email ini: '+user.email+'. Halaman ini terbuka sendiri setelah kamu ditambahkan.',null,null,true);
     },gateErr);
   }
-  U.onAuthStateChanged(auth,user=>{
-    if(!user){if(entered)location.reload();else gate('TIC: The Inner Circle','','LOGIN',be.login);return}
+  if(window.ticLogin)await ticLogin.selesai(U,auth);U.onAuthStateChanged(auth,user=>{
+    if(!user){if(entered)location.reload();else gate('TIC: The Inner Circle',window.ticLogin?.error||'','LOGIN',be.login);return}
     gate('TIC: The Inner Circle','Membuka grup…');
     check(user).catch(e=>{entered=false;gate('Belum bisa masuk','Muat ulang halaman untuk mencoba lagi.',null,null,true);gateErr(e)});
   });
