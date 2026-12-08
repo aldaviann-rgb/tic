@@ -175,7 +175,7 @@ dialog li span:first-child{min-width:0;overflow-wrap:anywhere}
   <div class="foot"><button id="out">Keluar akun</button><button id="close">Tutup</button></div>
 </dialog>
 <dialog id="zoom" aria-label="Foto"><img alt="Foto ukuran penuh"></dialog>
-<script src="config.js"></script><script src="login.js"></script><script src="bahasa.js"></script>
+<script src="config.js"></script><script src="login.js"></script><script src="bahasa.js"></script><script src="push.js"></script>
 <script type="module">
 const $=id=>document.getElementById(id), cfg=window.FIREBASE_CONFIG||{}, PAGE=50;
 const S={me:null,owner:false,profiles:{},presence:{},typing:{},msgs:new Map(),reply:null,unread:0};
@@ -209,11 +209,11 @@ async function firebaseBackend(){
   const row=s=>({id:s.key,...s.val()});
   const be={
     login(){if(window.ticLogin)return ticLogin.mulai();const p=new U.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});return U.signInWithPopup(auth,p)},
-    async logout(){try{if(entered&&S.net){await leaveCall();await Promise.all([conn&&D.remove(conn),D.remove(r('typing/'+S.me))])}}catch{}await U.signOut(auth)},
+    async logout(){try{if(entered&&S.net){await leaveCall();await window.ticPush?.keluar();await Promise.all([conn&&D.remove(conn),D.remove(r('typing/'+S.me))])}}catch{}await U.signOut(auth)},
     send(m,media){
       const id=D.push(r('messages')).key,u={['messages/'+id]:{...m,uid:S.me,at:D.serverTimestamp()}};
       if(media)u['media/'+id]=media;
-      return D.update(r('/'),u);
+      return D.update(r('/'),u).then(()=>{window.ticPush?.kirim(id)});
     },
     async media(id){return(await D.get(r('media/'+id))).val()},
     del(id){return D.update(r('/'),{['media/'+id]:null,['messages/'+id]:null})},
@@ -224,7 +224,7 @@ async function firebaseBackend(){
     callId(){return D.push(r('call/peers')).key},
     async callJoin(sid,st,on){
       const p=r('call/peers/'+sid),q=r('call/signals/'+sid);
-      await D.set(p,{uid:S.me,...st});await D.onDisconnect(q).remove();await D.onDisconnect(p).remove();
+      await D.set(p,{uid:S.me,...st});if(Object.keys(peers).length<2)window.ticPush?.telepon(sid);await D.onDisconnect(q).remove();await D.onDisconnect(p).remove();
       return D.onChildAdded(q,s=>{const m=s.val();D.remove(s.ref).catch(()=>{});try{on(m.from,JSON.parse(m.data))}catch{}},()=>{});
     },
     callUpdate(sid,st){D.update(r('call/peers/'+sid),st).catch(()=>{})},
@@ -239,7 +239,7 @@ async function firebaseBackend(){
     const first=await D.get(D.query(r('messages'),D.orderByKey(),D.limitToLast(PAGE)));
     const init=[];first.forEach(c=>{init.push(row(c))});
     openApp();
-    val('profiles',v=>{S.profiles=v;people();names()});
+    window.ticPush?.siap(D,r,user);val('profiles',v=>{S.profiles=v;people();names()});
     val('presence',v=>{S.presence=v;people()});
     val('typing',v=>{S.typing=v;typingLine()});
     if(owner)val('members',mails);

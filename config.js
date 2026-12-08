@@ -7,3 +7,5 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "945291955201",
   appId: "1:945291955201:web:39fdeba3c4149b7f30c400"
 };
+
+window.TIC_PUSH = { url: "https://tic-push.aldaviann.workers.dev", kunci: "BPBZblW-AMUX8P_wgxdBshybYOkyYvZa-WISbIuYxrc3A5FFBKGIguK5Gbl6Sh-ZIgIzbM0HdOwxhODa_8RmW_s" };
