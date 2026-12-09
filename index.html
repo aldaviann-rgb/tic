@@ -175,7 +175,7 @@ dialog li span:first-child{min-width:0;overflow-wrap:anywhere}
   <div class="foot"><button id="out">Keluar akun</button><button id="close">Tutup</button></div>
 </dialog>
 <dialog id="zoom" aria-label="Foto"><img alt="Foto ukuran penuh"></dialog>
-<script src="config.js"></script><script src="login.js"></script><script src="bahasa.js"></script><script src="push.js"></script>
+<script src="config.js"></script><script src="login.js"></script><script src="bahasa.js"></script><script src="push.js"></script><script src="video.js"></script>
 <script type="module">
 const $=id=>document.getElementById(id), cfg=window.FIREBASE_CONFIG||{}, PAGE=50;
 const S={me:null,owner:false,profiles:{},presence:{},typing:{},msgs:new Map(),reply:null,unread:0};
@@ -212,11 +212,11 @@ async function firebaseBackend(){
     async logout(){try{if(entered&&S.net){await leaveCall();await window.ticPush?.keluar();await Promise.all([conn&&D.remove(conn),D.remove(r('typing/'+S.me))])}}catch{}await U.signOut(auth)},
     send(m,media){
       const id=D.push(r('messages')).key,u={['messages/'+id]:{...m,uid:S.me,at:D.serverTimestamp()}};
-      if(media)u['media/'+id]=media;
+      if(Array.isArray(media))media.forEach((p,i)=>{u['videos/'+id+'/'+i]=p});else if(media)u['media/'+id]=media;
       return D.update(r('/'),u).then(()=>{window.ticPush?.kirim(id)});
     },
-    async media(id){return(await D.get(r('media/'+id))).val()},
-    del(id){return D.update(r('/'),{['media/'+id]:null,['messages/'+id]:null})},
+    async media(id,v){return(await D.get(r((v?'videos/':'media/')+id))).val()},
+    del(id){return D.update(r('/'),{['media/'+id]:null,['videos/'+id]:null,['messages/'+id]:null})},
     typing(v){return v?D.set(r('typing/'+S.me),true):D.remove(r('typing/'+S.me))},
     rename(n){return D.set(r('profiles/'+S.me),{name:n})},
     add(m){return D.update(r('members/'+mailKey(m)),{addedAt:D.serverTimestamp()})},
@@ -315,15 +315,15 @@ function rich(text){
   });
   return box;
 }
-const preview=m=>m.type==='image'?'Foto':m.type==='audio'?'Pesan suara':String(m.text||'').replace(/```[\s\S]*?```/g,'[kode]').replace(/`/g,'').replace(/\s+/g,' ').slice(0,120);
+const preview=m=>m.type==='image'?'Foto':m.type==='audio'?'Pesan suara':m.type==='video'?'Video':String(m.text||'').replace(/```[\s\S]*?```/g,'[kode]').replace(/`/g,'').replace(/\s+/g,' ').slice(0,120);
 function toBlobUrl(d){const[h,b]=d.split(','),s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return URL.createObjectURL(new Blob([a],{type:h.slice(5).replace(';base64','')}))}
 async function loadMedia(m,slot){
   slot.textContent='Memuat…';slot.onclick=null;
   try{
-    const d=await be.media(m.id);if(!d)throw 0;
-    const stick=bottom(),url=toBlobUrl(d);
+    const d=await be.media(m.id,m.type==='video');if(!d)throw 0;
+    const stick=bottom(),url=toBlobUrl(window.ticGabung?ticGabung(d):d);
     if(m.type==='image'){const i=el('img');i.alt='Foto dari '+nameOf(m.uid);i.onload=()=>{if(stick)down()};i.src=url;i.onclick=e=>{e.stopPropagation();$('zoom').firstChild.src=url;$('zoom').showModal()};slot.replaceWith(i)}
-    else{const a=el('audio');a.controls=true;a.src=url;slot.replaceWith(a);if(stick)down()}
+    else{const a=el(m.type==='video'?'video':'audio');a.controls=true;a.playsInline=true;a.autoplay=m.type==='video';a.src=url;slot.replaceWith(a);if(stick)down()}
   }catch{slot.textContent='Gagal dimuat. Ketuk untuk coba lagi.';slot.onclick=()=>loadMedia(m,slot)}
 }
 const seen=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){seen.unobserve(e.target);loadMedia(S.msgs.get(e.target.dataset.m)||{},e.target)}},{root:log,rootMargin:'300px'});
@@ -332,7 +332,7 @@ function build(m){
   const meta=el('div','meta'),dot=el('i','dot'),nick=el('span','nick',nameOf(m.uid));nick.dataset.uid=dot.dataset.dot=m.uid;
   const body=el('div','body');
   if(m.reply){const q=el('div','quote'),b=el('span','',nameOf(m.reply.uid));b.dataset.uid=m.reply.uid;q.append('↳ ',b,': '+m.reply.text);body.append(q)}
-  if(m.type!=='text'){const s=el('div','wait','Memuat…');s.dataset.m=m.id;body.append(s);seen.observe(s)}
+  if(m.type!=='text'){const s=el('div','wait','Memuat…');s.dataset.m=m.id;body.append(s);if(m.type==='video'){s.textContent='Video';s.className='wait vid';s.onclick=()=>loadMedia(m,s)}else seen.observe(s)}
   if(m.text)body.append(rich(m.text));
   const acts=el('div','acts'),rep=el('button','plain','Balas');
   rep.onclick=()=>{S.reply={uid:m.uid,text:preview(m)};$('replyBar').hidden=false;$('replyBar').firstElementChild.textContent='Membalas '+nameOf(m.uid)+': '+S.reply.text;$('input').focus()};
@@ -392,7 +392,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.unread=
 const input=$('input');let isTyping=false,tt;
 function setTyping(v){clearTimeout(tt);if(v)tt=setTimeout(()=>setTyping(false),4000);if(v!==isTyping){isTyping=v;be.typing(v).catch(()=>{})}}
 function size(){input.style.height='42px';input.style.height=Math.min(input.scrollHeight+2,140)+'px'}
-function clearReply(){S.reply=null;$('replyBar').hidden=true}
+window.ticPost=(m,x)=>post(m,x);window.ticErr=t=>err(t);function clearReply(){S.reply=null;$('replyBar').hidden=true}
 function post(m,media){if(S.reply)m.reply=S.reply;clearReply();return be.send(m,media)}
 input.oninput=()=>{size();setTyping(!!input.value.trim())};
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&fine&&input.value.slice(0,input.selectionStart).split('```').length%2){e.preventDefault();$('form').requestSubmit()}};

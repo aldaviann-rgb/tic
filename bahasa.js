@@ -46,6 +46,7 @@
     'Kirim suara': ['Send voice', '发送语音'],
     'Rekam suara': ['Record voice', '录制语音'],
     'Kode': ['Code', '代码'],
+    'Video': ['Video', '\u89c6\u9891'],
     'kode': ['code', '代码'],
     'Foto': ['Photo', '照片'],
     'Suara': ['Voice', '语音'],
@@ -117,7 +118,7 @@
     [/^Grup ini belum punya admin\..* login sebagai (.+)\.$/, 'This group has no admin yet. The admin decides who can come in. You are logged in as $1.', '\u7fa4\u7ec4\u8fd8\u6ca1\u6709\u7ba1\u7406\u5458\u3002\u7ba1\u7406\u5458\u51b3\u5b9a\u8c01\u53ef\u4ee5\u8fdb\u5165\u3002\u4f60\u5f53\u524d\u767b\u5f55\u7684\u662f $1\u3002'],
     [/^Minta admin menambahkan email ini: (.+?)\. Halaman.*$/, 'Ask the admin to add this email: $1. This page opens by itself once you are added.', '\u8bf7\u8ba9\u7ba1\u7406\u5458\u6dfb\u52a0\u6b64\u90ae\u7bb1\uff1a$1\u3002\u6dfb\u52a0\u540e\u9875\u9762\u4f1a\u81ea\u52a8\u6253\u5f00\u3002']
   ];
-  const isiKutipan = { 'Foto': ['Photo', '\u7167\u7247'], 'Pesan suara': ['Voice message', '\u8bed\u97f3\u6d88\u606f'], '[kode]': ['[code]', '[\u4ee3\u7801]'] };
+  const isiKutipan = { 'Video': ['Video', '\u89c6\u9891'], 'Foto': ['Photo', '\u7167\u7247'], 'Pesan suara': ['Voice message', '\u8bed\u97f3\u6d88\u606f'], '[kode]': ['[code]', '[\u4ee3\u7801]'] };
   const arti = s => {
     const k = s.trim();
     if (Object.hasOwn(kata, k)) return s.replace(k, () => kata[k][no]);
