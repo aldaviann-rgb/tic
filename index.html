@@ -12,7 +12,6 @@
 :root{--bg:#020812;--panel:#071729;--line:#1b4468;--text:#e6f1fb;--dim:#8fadc6;--amber:#4db8ff;--red:#ff8b70;--green:#a5d66f;color-scheme:dark} html .main,html #banner{color:#00131f}
 footer #form{flex-wrap:nowrap} footer #tulis{flex:1 1 0;min-width:0;position:relative;display:flex} footer #input{flex:1 1 0;padding-right:46px} footer #form button{flex:none;width:44px;height:42px;padding:0;margin:0;font-size:0;display:grid;place-content:center} footer #form button::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 footer #photo{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 7h4l2-3h6l2 3h4v13H3z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
-footer #code{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 6l-5 6 5 6M17 6l5 6-5 6M14 4l-4 16'/%3E%3C/svg%3E")}
 footer #form #stiker{position:absolute;right:1px;bottom:0;width:42px;border:0;background:none;color:var(--dim)} footer #form #stiker:hover{color:var(--amber)}
 footer #stiker{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M20 12V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7z'/%3E%3Cpath d='M20 12h-5a3 3 0 0 0-3 3v5'/%3E%3Cpath d='M8.5 9.5h.01M15.5 9.5h.01M8.5 14c1 1 2.5 1 3.5 1'/%3E%3C/svg%3E")}
 footer #mic{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8'/%3E%3C/svg%3E")}
@@ -177,7 +176,28 @@ dialog li span:first-child{min-width:0;overflow-wrap:anywhere}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 #zoom{width:auto;max-width:96vw;max-height:94dvh;padding:0;border:0;background:none}
 #zoom img{display:block;max-width:96vw;max-height:92dvh}
-@media(max-width:480px){footer #form #code{display:none}header small{display:none}}
+@media(max-width:480px){header small{display:none}}
+
+footer #form{align-items:flex-end;gap:8px}
+footer #form>button{width:42px;height:42px;border-radius:50%;background:var(--bg)}
+footer #form #plus{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v16M4 12h16'/%3E%3C/svg%3E");transition:transform .2s}
+footer #form #plus[aria-expanded=true]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='3'/%3E%3Cpath d='M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8'/%3E%3C/svg%3E")}
+footer #input{border-radius:21px;padding-left:16px}
+footer #form #photo{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h4l2-3h6l2 3h4v13H3z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
+footer #form #mic,footer #form #send{background:var(--amber);border-color:var(--amber);color:#00131f}
+footer #form #send,footer #form #video{display:none}
+footer #form.isi #send{display:grid} footer #form.isi #mic,footer #form.isi #photo{display:none}
+#lampiran{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:18px 4px 8px}
+#lampiran[hidden]{display:none}
+#lampiran button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;padding:0;min-height:0;font-size:13px;color:var(--text);background:none;white-space:normal}
+#lampiran i{width:60px;height:60px;border-radius:50%;background:#ffffff12;display:grid;place-content:center;transition:background .15s}
+#lampiran button:hover i,#lampiran button:focus-visible i{background:#ffffff22}
+#lampiran i::before{content:"";width:28px;height:28px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#lpFoto{--c:#4db8ff;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='15' rx='2'/%3E%3Ccircle cx='9' cy='10' r='1.6'/%3E%3Cpath d='M21 16l-5-5-9 9'/%3E%3C/svg%3E")}
+#lpKamera{--c:#e6f1fb;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h4l2-3h6l2 3h4v13H3z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")}
+#lpVideo{--c:#f29fb5;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='14' height='14' rx='2'/%3E%3Cpath d='M16 10l6-3v10l-6-3z'/%3E%3C/svg%3E")}
+#code{--c:#ffcf70;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 6l-5 6 5 6M17 6l5 6-5 6M14 4l-4 16'/%3E%3C/svg%3E")}
+#lpStiker{--c:#a5d66f;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h7z'/%3E%3Cpath d='M20 12h-5a3 3 0 0 0-3 3v5'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -209,13 +229,21 @@ dialog li span:first-child{min-width:0;overflow-wrap:anywhere}
     <div id="replyBar" hidden><span></span><button class="plain" id="replyX">Batal</button></div>
     <div id="recBar" hidden><span></span><button class="plain" id="recX">Buang</button></div>
     <form id="form">
+      <button type="button" id="plus" title="Lampiran" aria-expanded="false" aria-controls="lampiran">Lampiran</button>
       <div id="tulis"><textarea id="input" maxlength="4000" aria-label="Pesan" placeholder="Tulis pesan"></textarea><button type="button" id="stiker" title="Stiker">Stiker</button></div>
-      <button type="button" id="code" title="Kirim kode">Kode</button>
-      <button type="button" id="photo" title="Kirim foto">Foto</button>
+      <button type="button" id="photo" title="Kamera">Kamera</button>
       <button type="button" id="mic" title="Rekam suara">Suara</button>
       <button id="send" class="main">Kirim</button>
       <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="kam" accept="image/*" capture="environment" hidden>
     </form>
+    <div id="lampiran" hidden>
+      <button type="button" id="lpFoto"><i></i>Foto</button>
+      <button type="button" id="lpKamera"><i></i>Kamera</button>
+      <button type="button" id="lpVideo"><i></i>Video</button>
+      <button type="button" id="code"><i></i>Kode</button>
+      <button type="button" id="lpStiker"><i></i>Stiker</button>
+    </div>
   </footer>
   <div id="bar"><span>main</span><span id="on">0 online</span><span id="net" role="status">terhubung</span><span id="typing"></span></div>
   </div>
@@ -498,7 +526,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){S.unread=
 /* ---------- Menulis ---------- */
 const input=$('input');let isTyping=false,tt;
 function setTyping(v){clearTimeout(tt);if(v)tt=setTimeout(()=>setTyping(false),4000);if(v!==isTyping){isTyping=v;be.typing(v).catch(()=>{})}}
-function size(){input.style.height='42px';input.style.height=Math.min(input.scrollHeight+2,140)+'px'}
+function size(){input.style.height='42px';input.style.height=Math.min(input.scrollHeight+2,140)+'px';$('form').classList.toggle('isi',input.value.trim()!=='')}
 window.ticPost=(m,x)=>post(m,x);window.ticErr=t=>err(t);function clearReply(){S.reply=null;S.edit=null;$('replyBar').hidden=true}
 function post(m,media){if(S.reply)m.reply=S.reply;if(S.ch)m.ch=S.ch;clearReply();return be.send(m,media)}
 function mulaiEdit(m){
@@ -535,7 +563,16 @@ $('form').onsubmit=e=>{
   post({type:'text',text:tag(text)}).catch(()=>{if(!input.value){input.value=text;size()}err('Pesan gagal terkirim. Coba kirim lagi.')});
 };
 $('replyX').onclick=clearReply;
-$('photo').onclick=()=>$('file').click();
+$('photo').onclick=()=>$('kam').click();
+const lampiran=$('lampiran'),plus=$('plus');
+function lp(buka){lampiran.hidden=!buka;plus.setAttribute('aria-expanded',buka);plus.title=buka?'Keyboard':'Lampiran'}
+plus.onclick=()=>{const b=lampiran.hidden;lp(b);if(b)input.blur();else input.focus()};
+input.addEventListener('focus',()=>lp(false));
+$('lpFoto').onclick=()=>{lp(false);$('file').click()};
+$('lpKamera').onclick=()=>{lp(false);$('kam').click()};
+$('lpVideo').onclick=()=>{lp(false);$('video')?.click()};
+$('lpStiker').onclick=e=>{e.stopPropagation();lp(false);$('stiker').click()};
+$('kam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)sendPhoto(f)};
 if(window.ticStiker)ticStiker.pasang($('stiker'),id=>post({type:'text',text:'[stiker:'+id+']'}).catch(()=>err('Stiker gagal terkirim. Coba lagi.')));
 async function shrink(f){
   const url=URL.createObjectURL(f),i=new Image();
@@ -556,7 +593,7 @@ function insertCode(src){
   input.setRangeText(nl+'```\n'+src+'\n```',input.selectionStart,input.selectionEnd,'end');
   if(!src)input.setSelectionRange(at,at);
 }
-$('code').onclick=()=>{insertCode(input.value.slice(input.selectionStart,input.selectionEnd));input.focus();size()};
+$('code').onclick=()=>{lp(false);insertCode(input.value.slice(input.selectionStart,input.selectionEnd));input.focus();size()};
 input.onpaste=e=>{
   const f=[...e.clipboardData.files].find(f=>f.type.startsWith('image/')),t=e.clipboardData.getData('text').replace(/\r/g,'');
   if(t.includes('\n')&&!t.includes('```')&&/[{};]\s*$|^\s*(def|import|from|class|function|const|let|var|if|for|while|#include|<\w+)\b.*[:;({=>]/m.test(t)&&t.length<3900){e.preventDefault();insertCode(t.replace(/\s+$/,''));size();setTyping(true)}
