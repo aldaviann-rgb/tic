@@ -46,6 +46,28 @@
     'Kirim suara': ['Send voice', '发送语音'],
     'Rekam suara': ['Record voice', '录制语音'],
     'Kode': ['Code', '代码'],
+    'SALURAN TEKS': ['TEXT CHANNELS', '\u6587\u5b57\u9891\u9053'],
+    'Saluran': ['Channels', '\u9891\u9053'],
+    'Tambah saluran': ['Add channel', '\u6dfb\u52a0\u9891\u9053'],
+    'Hapus saluran': ['Delete channel', '\u5220\u9664\u9891\u9053'],
+    'saluran-baru': ['new-channel', 'new-channel'],
+    'Nama saluran: huruf kecil, angka, atau tanda -.': ['Channel name: lowercase letters, numbers or -.', '\u9891\u9053\u540d\u79f0\uff1a\u5c0f\u5199\u5b57\u6bcd\u3001\u6570\u5b57\u6216 -\u3002'],
+    'Saluran ini sudah ada.': ['This channel already exists.', '\u8be5\u9891\u9053\u5df2\u5b58\u5728\u3002'],
+    'Saluran gagal dibuat. Coba lagi.': ['Could not create the channel. Try again.', '\u9891\u9053\u521b\u5efa\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002'],
+    'Saluran gagal dihapus. Coba lagi.': ['Could not delete the channel. Try again.', '\u9891\u9053\u5220\u9664\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002'],
+    'Pesan gagal dimuat. Coba lagi.': ['Could not load messages. Try again.', '\u6d88\u606f\u52a0\u8f7d\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002'],
+    'Edit': ['Edit', '\u7f16\u8f91'],
+    '(diedit)': ['(edited)', '\uff08\u5df2\u7f16\u8f91\uff09'],
+    'Mengedit pesan': ['Editing message', '\u6b63\u5728\u7f16\u8f91\u6d88\u606f'],
+    'Cari pesan': ['Search messages', '\u641c\u7d22\u6d88\u606f'],
+    'Cari': ['Search', '\u641c\u7d22'],
+    'Mencari\u2026': ['Searching\u2026', '\u641c\u7d22\u4e2d\u2026'],
+    'Tidak ada hasil.': ['No results.', '\u6ca1\u6709\u7ed3\u679c\u3002'],
+    'Ketik minimal 2 huruf.': ['Type at least 2 letters.', '\u8bf7\u81f3\u5c11\u8f93\u5165 2 \u4e2a\u5b57\u3002'],
+    'Pencarian gagal. Coba lagi.': ['Search failed. Try again.', '\u641c\u7d22\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002'],
+    'Pesan gagal diedit. Coba lagi.': ['Message not edited. Try again.', '\u6d88\u606f\u7f16\u8f91\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002'],
+    'Pesan ini sudah lama. Gulir ke atas untuk melihatnya.': ['This message is old. Scroll up to see it.', '\u8fd9\u6761\u6d88\u606f\u8f83\u65e9\uff0c\u8bf7\u5411\u4e0a\u6eda\u52a8\u67e5\u770b\u3002'],
+    'semua orang': ['everyone', '\u6240\u6709\u4eba'],
     'Video': ['Video', '\u89c6\u9891'],
     'kode': ['code', '代码'],
     'Foto': ['Photo', '照片'],
@@ -104,6 +126,7 @@
     'Email gagal ditambahkan. Coba lagi.': ['Email not added. Try again.', '\u90ae\u7bb1\u6dfb\u52a0\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002']
   };
   const pola = [
+    [/^(\d+) hasil$/, '$1 results', '$1 \u6761\u7ed3\u679c'],
     [/^(\d+) online$/, '$1 online', '$1 \u4eba\u5728\u7ebf'],
     [/^(.+) \(kamu\)$/, '$1 (you)', '$1\uff08\u4f60\uff09'],
     [/^(\d+) orang sedang mengetik\u2026$/, '$1 people are typing\u2026', '$1 \u4eba\u6b63\u5728\u8f93\u5165\u2026'],
@@ -127,7 +150,7 @@
   };
   const teks = n => {
     const p = n.parentElement;
-    if (p === null || p.closest('script,style,textarea,.bahasa')) return;
+    if (p === null || p.closest('script,style,textarea,.bahasa,.chan span:first-child,.nm')) return;
     if (p.closest('.txt') && p.closest('.kode>div') === null) return;
     let baru;
     if (p.matches('.quote')) {
