@@ -267,9 +267,33 @@ html[data-teks=kecil] #log{font-size:13px}html[data-teks=kecil] .nick{font-size:
 html[data-teks=besar] #log{font-size:18px}html[data-teks=besar] .nick{font-size:17px}
 html.hemat #fx{display:none}html.hemat body::before,html.hemat body::after{animation:none}
 html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.stkDiam .row.sel .stk *{animation-play-state:running}
+
+#muat{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 25% 50%,#06264a,#020812 70%);transition:opacity .5s}
+#muat.pergi{opacity:0;pointer-events:none}
+#muat svg{height:min(84dvh,145vw);width:auto;max-width:100vw}
+#muat .garis path{fill:none;stroke:#1d4f7a;stroke-width:1.6}
+#muat .arus{fill:none;stroke:#aee8ff;stroke-width:2.8;stroke-linecap:round;stroke-dasharray:22 calc(var(--L) * 1px);stroke-dashoffset:22;opacity:0;animation:mAlir var(--d) linear var(--t) infinite}
+@keyframes mAlir{0%{stroke-dashoffset:22;opacity:1}88%{opacity:1}100%{stroke-dashoffset:calc(var(--L) * -1px);opacity:0}}
+#muat .daun{opacity:.4;animation:mDaun var(--d) linear var(--t) infinite}
+#muat .daun text{font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:700}
+@keyframes mDaun{0%,84%{opacity:.4}92%{opacity:1;filter:drop-shadow(0 0 6px #9fe3ff)}100%{opacity:.85}}
+#muat .nama{fill:#9fc3e0;font:9.5px "IBM Plex Mono",ui-monospace,monospace}
+#muat .hub rect{fill:#071d33;stroke:#4db8ff;stroke-width:1.6}
+#muat .hub text{fill:#aee8ff;font:700 12px "IBM Plex Mono",ui-monospace,monospace}
+#muat .hub{animation:mHub 1.4s ease-in-out var(--t) infinite alternate}
+@keyframes mHub{from{opacity:.75}to{opacity:1;filter:drop-shadow(0 0 5px #4db8ff)}}
+#muat .lbg{fill:#03152b}
+#muat .lbl{fill:#cfe6ff;font:12px "IBM Plex Mono",ui-monospace,monospace}
+#muat .akar rect{fill:#071d33;stroke:#4db8ff;stroke-width:2;animation:mAkar 1.1s ease-in-out infinite alternate}
+@keyframes mAkar{from{filter:drop-shadow(0 0 2px #4db8ff)}to{filter:drop-shadow(0 0 14px #4db8ff)}}
+#muat .judul{fill:#4db8ff;font:700 16px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.25em}
+#muat .mTeks{margin:0;color:#8fadc6;font:13px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.2em}
+#muat .mTeks span{animation:mKedip 1s steps(1) infinite}@keyframes mKedip{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#muat *{animation:none!important}#muat .arus{display:none}}
 </style>
 </head>
 <body>
+<div id="muat"></div><script src="muat.js"></script>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="banner" hidden>Mode demo: pesan hanya ada di layar ini. Isi config.js supaya bisa dipakai bersama.</div>
 <main id="gate">

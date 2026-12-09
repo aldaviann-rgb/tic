@@ -78,6 +78,7 @@
     'Foto': ['Photo', '照片'],
     'Suara': ['Voice', '语音'],
     'Stiker': ['Sticker', '贴纸'],
+    'memuat': ['loading', '加载中'],
     'Pengaturan': ['Settings', '设置'],
     '‹ Pengaturan': ['‹ Settings', '‹ 设置'],
     'Tampilan': ['Appearance', '外观'],
