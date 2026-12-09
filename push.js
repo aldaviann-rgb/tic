@@ -11,7 +11,7 @@
   const kunci = () => Uint8Array.from(atob(cfg.kunci.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
   const alamat = async s => r('push/' + user.uid + '/' + b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.endpoint))).slice(0, 20));
   const simpan = async s => { await D.set(await alamat(s), { endpoint: s.endpoint, p256dh: b64(s.getKey('p256dh')), auth: b64(s.getKey('auth')), lang: T('id', 'en', 'zh') }); kini = s; };
-  const server = async isi => (await fetch(cfg.url, { method: 'POST', keepalive: true, body: JSON.stringify({ ...isi, token: await user.getIdToken() }) })).json();
+  const server = async isi => (await fetch(cfg.url, { method: 'POST', keepalive: true, body: JSON.stringify({ ...isi, g: window.ticGrup || '', token: await user.getIdToken() }) })).json();
   const tombol = el('button'), tes = el('button', T('Tes notifikasi', 'Test notification', '\u6d4b\u8bd5\u901a\u77e5')), info = el('p'), baris = el('div');
   baris.className = 'foot'; baris.style.marginTop = '8px'; info.style.cssText = 'margin:8px 0 0;font-size:13px;color:var(--dim)';
   baris.append(tombol, tes); $('sound').parentElement.after(baris, info);

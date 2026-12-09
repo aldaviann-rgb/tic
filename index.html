@@ -52,6 +52,9 @@ a{color:var(--amber)}
 #main{flex:1;min-width:0;display:flex;flex-direction:column}
 #chans{width:220px;flex:none;display:flex;flex-direction:column;background:#06121fcc;border-right:1px solid var(--line);overflow:auto;padding-bottom:12px}
 #chans h2{font-size:16px;color:var(--amber);padding:14px 16px;margin:0;border-bottom:1px solid var(--line);white-space:nowrap}
+#grups{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px 0}
+#grups button{min-height:34px;padding:4px 10px;font-size:13px;border-radius:17px}
+#grups button.on{background:var(--amber);border-color:var(--amber);color:#00131f;font-weight:600}
 #chans .lbl{display:block;font-size:11px;letter-spacing:.08em;color:var(--dim);padding:16px 16px 6px}
 .chan{display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:1px 8px;padding:6px 10px;min-height:36px;border:0;border-radius:4px;text-align:left;color:var(--dim)}
 .chan::before{content:"#";opacity:.7}
@@ -186,7 +189,7 @@ dialog li span:first-child{min-width:0;overflow-wrap:anywhere}
   <button id="gateOut" hidden>Ganti akun</button>
 </main>
 <div id="app" hidden>
-  <nav id="chans"><h2>TIC</h2><span class="lbl">SALURAN TEKS</span><div id="chList"></div><form id="chAdd" hidden><input id="chNew" maxlength="20" placeholder="saluran-baru" aria-label="Tambah saluran"><button title="Tambah saluran">+</button></form><p id="chErr"></p></nav>
+  <nav id="chans"><h2 id="grupNama">TIC</h2><div id="grups" hidden></div><span class="lbl">SALURAN TEKS</span><div id="chList"></div><form id="chAdd" hidden><input id="chNew" maxlength="20" placeholder="saluran-baru" aria-label="Tambah saluran"><button title="Tambah saluran">+</button></form><p id="chErr"></p></nav>
   <div id="shade"></div>
   <div id="main">
   <header><button id="chBtn" title="Saluran">☰</button><strong><span id="chName"># umum</span> <small>git log --teman</small></strong><button id="findBtn" title="Cari pesan">Cari pesan</button><button id="callBtn" title="Panggil grup">Panggil grup</button><button id="peopleBtn">0 online</button></header>
@@ -219,6 +222,7 @@ dialog li span:first-child{min-width:0;overflow-wrap:anywhere}
   <section><h2>Anggota</h2><ul id="list"></ul></section>
   <section><h2>Nama kamu</h2><form id="nameForm"><input id="name" maxlength="24" required aria-label="Nama kamu"><button>Simpan</button></form></section>
   <section><h2>Notifikasi</h2><div class="foot"><button id="sound"></button><button id="tes">Tes bunyi</button></div></section>
+  <section id="grupBaru" hidden><h2>Grup baru</h2><form id="grupForm"><input id="grupIn" maxlength="24" required placeholder="Family" aria-label="Nama grup"><button>Buat</button></form></section>
   <section id="admin" hidden><h2>Email yang boleh masuk</h2><ul id="mails"></ul>
     <form id="addForm"><input id="mail" type="email" required placeholder="teman@gmail.com" aria-label="Email teman"><button>Tambah</button></form></section>
   <p id="dlgErr" class="err" role="alert"></p>
@@ -254,7 +258,8 @@ function gateErr(e){
 async function firebaseBackend(){
   const base='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
   const [A,U,D]=await Promise.all([import(base+'app.js'),import(base+'auth.js'),import(base+'database.js')]);
-  const app=A.initializeApp(cfg),auth=U.getAuth(app),db=D.getDatabase(app),r=p=>D.ref(db,p);
+  const app=A.initializeApp(cfg),auth=U.getAuth(app),db=D.getDatabase(app),akar=p=>D.ref(db,p),r=p=>D.ref(db,p.startsWith('.info')?p:(pref+p).replace(/\/+$/,'')||'/');
+  let pref='',gid='';
   let conn,entered=false,key;
   const val=(p,fn)=>D.onValue(r(p),s=>fn(s.val()||{}),()=>{});
   const row=s=>({id:s.key,...s.val()});
@@ -270,8 +275,8 @@ async function firebaseBackend(){
     del(id){return D.update(r('/'),{['media/'+id]:null,['videos/'+id]:null,['messages/'+id]:null})},
     typing(v){return v?D.set(r('typing/'+S.me),true):D.remove(r('typing/'+S.me))},
     rename(n){return D.set(r('profiles/'+S.me),{name:n})},
-    add(m){return D.update(r('members/'+mailKey(m)),{addedAt:D.serverTimestamp()})},
-    kick(k,uid){const u={['members/'+k]:null};if(uid)for(const p of['profiles','presence','typing'])u[p+'/'+uid]=null;return D.update(r('/'),u)},
+    add(m){const k=mailKey(m),u={[pref+'members/'+k+'/addedAt']:D.serverTimestamp()};if(gid)u['akses/'+k+'/'+gid]=S.grupNama;return D.update(akar('/'),u)},
+    kick(k,uid){const u={['members/'+k]:null};if(gid)D.remove(akar('akses/'+k+'/'+gid)).catch(()=>{});if(uid)for(const p of['profiles','presence','typing'])u[p+'/'+uid]=null;return D.update(r('/'),u)},
     callId(){return D.push(r('call/peers')).key},
     async callJoin(sid,st,on){
       const p=r('call/peers/'+sid),q=r('call/signals/'+sid);
@@ -285,6 +290,12 @@ async function firebaseBackend(){
     live(ch,first,add,rem,chg){const q=first?D.query(r('messages'),D.orderByChild('ch'),D.startAt(ch,first),D.endAt(ch)):D.query(r('messages'),D.orderByChild('ch'),D.equalTo(ch));const a=D.onChildAdded(q,s=>add(row(s)),()=>{}),b=D.onChildRemoved(q,s=>rem(s.key),()=>{}),c=D.onChildChanged(q,s=>chg(row(s)),()=>{});return()=>{a();b();c()}},
     edit(id,text){return D.update(r('messages/'+id),{text,ed:D.serverTimestamp()})},
     async search(){const s=await D.get(D.query(r('messages'),D.orderByKey(),D.limitToLast(1000))),a=[];s.forEach(c=>{a.push(row(c))});return a},
+    async buatGrup(nama){
+      const id=nama.toLowerCase().trim().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'').slice(0,20);
+      if(id===''||(await D.get(akar('g/'+id+'/owner'))).exists())throw new Error('ada');
+      await D.update(akar('/'),{['g/'+id+'/owner']:S.me,['g/'+id+'/name']:nama.trim().slice(0,24),['akses/'+key+'/'+id]:nama.trim().slice(0,24)});
+      return id;
+    },
     async older(ch,first){const s=await D.get(D.query(r('messages'),D.orderByChild('ch'),D.startAt(ch),D.endBefore(ch,first),D.limitToLast(PAGE)));const a=[];s.forEach(c=>{a.push(row(c))});return a},
     async recent(add,rem){const q=D.query(r('messages'),D.orderByKey(),D.limitToLast(40)),s=await D.get(q),known=new Set();s.forEach(c=>{known.add(c.key);add(row(c),false)});D.onChildAdded(q,c=>add(row(c),known.has(c.key)===false),()=>{});D.onChildRemoved(q,c=>rem(c.key),()=>{})},
     chans(cb){val('channels',cb)},
@@ -311,7 +322,23 @@ async function firebaseBackend(){
   }
   async function check(user){
     key=mailKey(user.email||'');
-    const o=(await D.get(r('owner'))).val();
+    const o=(await D.get(akar('owner'))).val(),grup=[];
+    if(o&&(o===user.uid||(await D.get(akar('members/'+key))).exists()))grup.push(['','TIC']);
+    const ak=(await D.get(akar('akses/'+key)).catch(()=>null))?.val()||{};
+    for(const[g,n]of Object.entries(ak))grup.push([g,String(n)]);
+    let mau='';try{mau=localStorage.getItem('tic-grup')||''}catch{}
+    const pilih=grup.find(x=>x[0]===mau)||grup[0];
+    S.grup=grup;
+    if(pilih&&pilih[0]){
+      gid=pilih[0];pref='g/'+gid+'/';S.grupNama=pilih[1];window.ticGrup=gid;
+      const go=(await D.get(r('owner'))).val();
+      if(go===user.uid)return enter(user,true);
+      return D.onValue(r('members/'+key),s=>{
+        if(s.exists())enter(user,false).catch(e=>{entered=false;gate('Belum bisa masuk','Muat ulang halaman untuk mencoba lagi.',null,null,true);gateErr(e)});
+        else{try{localStorage.removeItem('tic-grup')}catch{}location.reload()}
+      },gateErr);
+    }
+    if(grup.length===0&&o)D.onValue(akar('akses/'+key),s=>{if(s.exists())location.reload()},()=>{});
     if(!o)return gate('Siapa adminnya?','Grup ini belum punya admin. Admin menentukan siapa saja yang boleh masuk. Kamu login sebagai '+user.email+'.','Jadikan saya admin',async()=>{await D.set(r('owner'),user.uid);await check(user)},true);
     if(o===user.uid)return enter(user,true);
     D.onValue(r('members/'+key),s=>{
@@ -597,7 +624,17 @@ async function openCh(c){
   try{const init=await be.load(S.ch);if(g!==chGen)return;addMany(init);$('older').hidden=init.length<PAGE;chOff=be.live(S.ch,init[0]?.id,m=>addMany([m],true),drop,ubah);markSeen()}
   catch{if(g===chGen)err('Pesan gagal dimuat. Coba lagi.')}
 }
+function gambarGrup(){
+  const g=S.grup||[];$('grupNama').textContent=S.grupNama||'TIC';
+  $('grups').hidden=g.length<2;
+  $('bar').firstElementChild.textContent=window.ticGrup||'main';
+  $('grups').replaceChildren(...g.map(([id,n])=>{const b=el('button',id===(window.ticGrup||'')?'on':'',n);b.type='button';b.onclick=()=>{if(id===(window.ticGrup||''))return;try{localStorage.setItem('tic-grup',id)}catch{}location.reload()};return b}));
+  $('grupBaru').hidden=(S.owner&&(window.ticGrup||'')==='')===false||be.buatGrup===undefined;
+}
+$('grupForm').onsubmit=e=>{e.preventDefault();const n=$('grupIn').value.trim();if(n==='')return;$('dlgErr').textContent='';
+  be.buatGrup(n).then(id=>{try{localStorage.setItem('tic-grup',id)}catch{}location.reload()},x=>{$('dlgErr').textContent=x.message==='ada'?'Nama grup ini sudah dipakai.':'Grup gagal dibuat. Coba lagi.'})};
 async function startChans(){
+  gambarGrup();
   let saved=null;try{saved=localStorage.getItem('tic-ch')||null}catch{}
   let first=true,siap;const ada=new Promise(ok=>{siap=ok});
   be.chans(v=>{S.chans=v||{};siap();

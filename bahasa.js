@@ -46,6 +46,11 @@
     'Kirim suara': ['Send voice', '发送语音'],
     'Rekam suara': ['Record voice', '录制语音'],
     'Kode': ['Code', '代码'],
+    'Grup baru': ['New group', '\u65b0\u7fa4\u7ec4'],
+    'Buat': ['Create', '\u521b\u5efa'],
+    'Nama grup': ['Group name', '\u7fa4\u7ec4\u540d\u79f0'],
+    'Nama grup ini sudah dipakai.': ['This group name is taken.', '\u8be5\u7fa4\u7ec4\u540d\u79f0\u5df2\u88ab\u4f7f\u7528\u3002'],
+    'Grup gagal dibuat. Coba lagi.': ['Could not create the group. Try again.', '\u7fa4\u7ec4\u521b\u5efa\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5\u3002'],
     'SALURAN TEKS': ['TEXT CHANNELS', '\u6587\u5b57\u9891\u9053'],
     'Saluran': ['Channels', '\u9891\u9053'],
     'Tambah saluran': ['Add channel', '\u6dfb\u52a0\u9891\u9053'],
@@ -150,7 +155,7 @@
   };
   const teks = n => {
     const p = n.parentElement;
-    if (p === null || p.closest('script,style,textarea,.bahasa,.chan span:first-child,.nm')) return;
+    if (p === null || p.closest('script,style,textarea,.bahasa,.chan span:first-child,.nm,#grups')) return;
     if (p.closest('.txt') && p.closest('.kode>div') === null) return;
     let baru;
     if (p.matches('.quote')) {
