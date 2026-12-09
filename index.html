@@ -221,6 +221,52 @@ footer #form.isi #send{display:grid} footer #form.isi #mic,footer #form.isi #pho
 #lihat h2{color:var(--text);font-size:20px;margin:0 0 4px;overflow-wrap:anywhere}#lhStatus{margin:0 0 12px;font-size:13px}#lhBio{margin:0 0 18px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}#lhBio.kosong{color:var(--dim)}
 #lihat .foot{justify-content:center}
 .nick{cursor:pointer}
+
+#chans{padding-bottom:0}
+#saya{margin-top:auto;position:sticky;bottom:0;display:flex;align-items:center;gap:4px;padding:8px 8px max(8px,env(safe-area-inset-bottom));background:#041020;border-top:1px solid var(--line)}
+#sayaBtn{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:0;padding:4px 6px;text-align:left;background:none;white-space:nowrap}
+#sayaBtn:hover,#gear:hover{background:#ffffff10}
+#sayaBtn .ava{width:32px;height:32px}#sayaBtn small{font-size:11px}
+#gear{flex:none;width:40px;height:40px;min-height:0;padding:0;border:0;font-size:0;display:grid;place-content:center;color:var(--dim);border-radius:50%}
+#gear::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E") center/contain no-repeat}
+#setelan{width:min(880px,96vw);height:min(640px,92dvh);max-height:none;padding:0;overflow:hidden}
+#setelan[open]{display:flex}
+.stMenu{flex:none;width:210px;display:flex;flex-direction:column;gap:2px;padding:18px 10px;background:#041020;border-right:1px solid var(--line);overflow:auto}
+.stMenu h2{padding:0 10px;margin-bottom:12px}
+.stMenu button{border:0;text-align:left;padding:8px 12px;min-height:38px;color:var(--dim)}
+.stMenu button:hover{background:#ffffff0d;color:var(--text)}
+.stMenu button.on{background:#4db8ff22;color:var(--text);font-weight:600}
+.stMenu .stX{margin-top:auto;border:1px solid var(--line);text-align:center}
+.stIsi{flex:1;min-width:0;overflow:auto;padding:22px 26px}
+.stIsi [data-panel]{display:none;max-width:520px}.stIsi [data-panel].on{display:block}
+.stIsi h2{font-size:20px;margin-bottom:14px}
+.stIsi h3{font-size:14px;margin:22px 0 4px;color:var(--text)}
+.stIsi section{margin:0}.stIsi section h2{font-size:14px;margin:22px 0 8px;color:var(--text)}
+.stKet{margin:0 0 8px;font-size:13px;color:var(--dim)}
+#stBalik{display:none;margin:-8px 0 8px -8px}
+.stKartu{display:flex;align-items:center;gap:16px;padding:16px;border:1px solid var(--line);border-radius:8px;background:#041020;margin-bottom:12px}
+.stKartu .ava{width:72px;height:72px;font-size:30px}.stKartu .pfTeks b{font-size:17px}.stKartu .pfTeks small{white-space:normal}
+#editProfil{margin-bottom:8px}
+.pilih{display:flex;flex-wrap:wrap;gap:6px}.pilih button{min-height:36px;padding:4px 14px;border-radius:18px;font-size:13px}
+.pilih button.on{background:var(--amber);border-color:var(--amber);color:#00131f;font-weight:600}
+#grupList{display:flex;flex-direction:column;gap:6px}#grupList button{text-align:left;display:flex;justify-content:space-between}
+#grupList button.on{border-color:var(--amber);color:var(--amber);font-weight:600}
+.stEmail{margin:0 0 18px;overflow-wrap:anywhere}
+.bahaya{border-color:var(--red);color:var(--red)}.bahaya:hover{background:var(--red);color:#00131f;border-color:var(--red)}
+#bahasaSini section{margin:0}#bahasaSini h2{font-size:14px;margin:0 0 8px;color:var(--text)}
+@media(max-width:700px){
+ #setelan{width:100vw;height:100dvh;max-width:none;border:0;border-radius:0;margin:0}
+ .stMenu{width:100%;border:0;padding:max(18px,env(safe-area-inset-top)) 12px 18px}
+ .stMenu button{min-height:48px;font-size:16px;border-bottom:1px solid var(--line);border-radius:0}
+ .stMenu button.on{background:none;font-weight:400;color:var(--dim)}
+ .stMenu .stX{border-radius:4px}
+ .stIsi{display:none;padding:max(16px,env(safe-area-inset-top)) 18px 24px}
+ #setelan.masuk .stMenu{display:none}#setelan.masuk .stIsi{display:block}#stBalik{display:inline-block}
+}
+html[data-teks=kecil] #log{font-size:13px}html[data-teks=kecil] .nick{font-size:13px}
+html[data-teks=besar] #log{font-size:18px}html[data-teks=besar] .nick{font-size:17px}
+html.hemat #fx{display:none}html.hemat body::before,html.hemat body::after{animation:none}
+html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.stkDiam .row.sel .stk *{animation-play-state:running}
 </style>
 </head>
 <body>
@@ -234,7 +280,7 @@ footer #form.isi #send{display:grid} footer #form.isi #mic,footer #form.isi #pho
   <button id="gateOut" hidden>Ganti akun</button>
 </main>
 <div id="app" hidden>
-  <nav id="chans"><h2 id="grupNama">TIC</h2><div id="grups" hidden></div><span class="lbl">SALURAN TEKS</span><div id="chList"></div><form id="chAdd" hidden><input id="chNew" maxlength="20" placeholder="saluran-baru" aria-label="Tambah saluran"><button title="Tambah saluran">+</button></form><p id="chErr"></p></nav>
+  <nav id="chans"><h2 id="grupNama">TIC</h2><div id="grups" hidden></div><span class="lbl">SALURAN TEKS</span><div id="chList"></div><form id="chAdd" hidden><input id="chNew" maxlength="20" placeholder="saluran-baru" aria-label="Tambah saluran"><button title="Tambah saluran">+</button></form><p id="chErr"></p><div id="saya"><button type="button" id="sayaBtn" title="Profil kamu"><span id="sayaAva"></span><span class="pfTeks"><b id="sayaNama"></b><small class="on">online</small></span></button><button type="button" id="gear" title="Pengaturan">Pengaturan</button></div></nav>
   <div id="shade"></div>
   <div id="main">
   <header><button id="chBtn" title="Saluran">☰</button><div id="judul"><strong><span id="chName"># umum</span> <small>git log --teman</small></strong><button id="peopleBtn" title="Anggota">0 online</button></div><button id="callBtn" title="Panggil grup">Panggil grup</button><button id="findBtn" title="Cari pesan">Cari pesan</button></header>
@@ -272,14 +318,39 @@ footer #form.isi #send{display:grid} footer #form.isi #mic,footer #form.isi #pho
   </div>
 </div>
 <dialog id="people" aria-label="Anggota">
-  <section><h2>Profil kamu</h2><button type="button" id="editProfil"><span id="avaSaya"></span><span class="pfTeks"><b id="namaSaya"></b><small id="bioSaya"></small></span><span class="pfEdit">Edit</span></button></section>
   <section><h2>Anggota</h2><ul id="list"></ul></section>
-  <section><h2>Notifikasi</h2><div class="foot"><button id="sound"></button><button id="tes">Tes bunyi</button></div></section>
-  <section id="grupBaru" hidden><h2>Grup baru</h2><form id="grupForm"><input id="grupIn" maxlength="24" required placeholder="Family" aria-label="Nama grup"><button>Buat</button></form></section>
-  <section id="admin" hidden><h2>Email yang boleh masuk</h2><ul id="mails"></ul>
-    <form id="addForm"><input id="mail" type="email" required placeholder="teman@gmail.com" aria-label="Email teman"><button>Tambah</button></form></section>
-  <p id="dlgErr" class="err" role="alert"></p>
-  <div class="foot"><button id="out">Keluar akun</button><button id="close">Tutup</button></div>
+  <div class="foot"><span></span><button id="close">Tutup</button></div>
+</dialog>
+<dialog id="setelan" aria-label="Pengaturan">
+  <div class="stMenu"><h2>Pengaturan</h2>
+    <button type="button" data-tab="profil">Profil</button><button type="button" data-tab="notif">Notifikasi</button><button type="button" data-tab="tampil">Tampilan</button><button type="button" data-tab="grup">Grup</button><button type="button" data-tab="akun">Akun</button>
+    <button type="button" id="stTutup" class="stX">Tutup</button></div>
+  <div class="stIsi">
+    <button type="button" id="stBalik" class="plain">‹ Pengaturan</button>
+    <div data-panel="profil"><h2>Profil</h2>
+      <div class="stKartu"><span id="avaSaya"></span><div class="pfTeks"><b id="namaSaya"></b><small id="bioSaya"></small></div></div>
+      <button type="button" id="editProfil" class="main">Edit profil</button>
+      <p class="stKet">Foto, nama dan bio berlaku di semua grup kamu.</p></div>
+    <div data-panel="notif"><h2>Notifikasi</h2>
+      <h3>Suara penguin</h3><p class="stKet">Bunyi saat ada pesan masuk dan TIC sedang terbuka.</p>
+      <div class="foot"><button id="sound"></button><button id="tes">Tes bunyi</button></div>
+      <h3>Notifikasi push</h3><p class="stKet">Pemberitahuan di HP atau laptop walaupun TIC sedang ditutup.</p><div id="pushSini"></div></div>
+    <div data-panel="tampil"><h2>Tampilan</h2>
+      <div id="bahasaSini"></div>
+      <h3>Animasi latar</h3><p class="stKet">Matikan supaya lebih hemat baterai.</p><div class="pilih" data-set="anim"><button type="button" data-v="1">Nyala</button><button type="button" data-v="0">Mati</button></div>
+      <h3>Ukuran tulisan chat</h3><div class="pilih" data-set="teks"><button type="button" data-v="kecil">Kecil</button><button type="button" data-v="sedang">Sedang</button><button type="button" data-v="besar">Besar</button></div>
+      <h3>Stiker bergerak</h3><div class="pilih" data-set="stk"><button type="button" data-v="selalu">Selalu</button><button type="button" data-v="sentuh">Saat disentuh</button></div>
+      <p class="stKet">Pengaturan tampilan hanya berlaku di perangkat ini.</p></div>
+    <div data-panel="grup"><h2>Grup</h2>
+      <h3>Pindah grup</h3><div id="grupList"></div>
+      <section id="grupBaru" hidden><h3>Grup baru</h3><form id="grupForm"><input id="grupIn" maxlength="24" required placeholder="Family" aria-label="Nama grup"><button>Buat</button></form></section>
+      <section id="admin" hidden><h3>Email yang boleh masuk</h3><p class="stKet">Hanya admin yang bisa melihat bagian ini.</p><ul id="mails"></ul>
+        <form id="addForm"><input id="mail" type="email" required placeholder="teman@gmail.com" aria-label="Email teman"><button>Tambah</button></form></section>
+      <p id="dlgErr" class="err" role="alert"></p></div>
+    <div data-panel="akun"><h2>Akun</h2>
+      <h3>Login sebagai</h3><p id="stEmail" class="stEmail"></p>
+      <button id="out" class="bahaya">Keluar akun</button></div>
+  </div>
 </dialog>
 <dialog id="find" aria-label="Cari pesan"><form id="findForm"><input id="findIn" type="search" maxlength="60" placeholder="Cari pesan" aria-label="Cari pesan" autocomplete="off"><button>Cari</button></form><p id="findInfo"></p><ul id="hasil"></ul><div class="foot"><span></span><button id="findClose">Tutup</button></div></dialog>
 <dialog id="profil" aria-label="Edit profil"><h2>Edit profil</h2>
@@ -365,7 +436,7 @@ async function firebaseBackend(){
     async delCh(id){const s=await D.get(D.query(r('messages'),D.orderByChild('ch'),D.equalTo(id))),u={['channels/'+id]:null};s.forEach(c=>{for(const p of['messages/','media/','videos/'])u[p+c.key]=null});return D.update(r('/'),u)}
   };
   async function enter(user,owner){
-    if(entered)return;entered=true;S.me=user.uid;S.owner=owner;
+    if(entered)return;entered=true;S.me=user.uid;S.owner=owner;S.email=user.email;
     if(!owner)await D.set(r('members/'+key+'/uid'),user.uid);
     if(!(await D.get(r('profiles/'+user.uid))).exists())await be.rename((user.displayName||user.email.split('@')[0]).slice(0,24));
     openApp();
@@ -420,7 +491,7 @@ async function firebaseBackend(){
 /* ---------- Demo ---------- */
 function demoBackend(){
   let n=0;const store={},id=()=>'m'+String(++n).padStart(6,'0'),mem={'contoh@gmail,com':{addedAt:1}};
-  $('banner').hidden=false;S.me='me';S.owner=true;S.net=true;
+  $('banner').hidden=false;S.me='me';S.owner=true;S.net=true;S.email='demo@tic.local';
   S.profiles={me:{name:'Kamu'},a:{name:'Teman A'},b:{name:'Teman B'},c:{name:'Teman C'}};S.presence={me:{x:true},a:{x:true},b:{x:true}};
   const all=[],subs=new Set(),rec=new Set(),chans={kode:{name:'kode',order:1},random:{name:'random',order:2}};let chcb;
   const tell=(m,gone)=>{for(const f of subs)f(m,gone);if(gone!=='ubah')for(const f of rec)f(m,gone)};
@@ -541,7 +612,7 @@ function people(){
   const ids=Object.keys(S.profiles),on=u=>!!S.presence[u];
   $('peopleBtn').textContent=$('on').textContent=ids.filter(on).length+' online';
   $('list').replaceChildren(...ids.sort((a,b)=>on(b)-on(a)||nameOf(a).localeCompare(nameOf(b))).map(u=>{const li=el('li'),b=el('button','orang'),n=el('span','',nameOf(u)+(u===S.me?' (kamu)':''));b.type='button';n.style.color=colorOf(u);b.append(ava(u),n);b.onclick=()=>lihat(u);li.append(b,el('span',on(u)?'on':'off',on(u)?'online':'offline'));return li}));
-  const p=S.profiles[S.me]||{};$('avaSaya').replaceWith(Object.assign(ava(S.me),{id:'avaSaya'}));$('namaSaya').textContent=p.name||'';$('bioSaya').textContent=p.bio||'Belum ada bio.';
+  const p=S.profiles[S.me]||{};$('avaSaya').replaceWith(Object.assign(ava(S.me),{id:'avaSaya'}));$('namaSaya').textContent=p.name||'';$('bioSaya').textContent=p.bio||'Belum ada bio.';$('sayaAva').replaceWith(Object.assign(ava(S.me),{id:'sayaAva'}));$('sayaNama').textContent=p.name||'';
 }
 function mails(v){
   $('admin').hidden=false;
@@ -663,7 +734,22 @@ $('older').onclick=async()=>{
   }catch{err('Pesan lama gagal dimuat. Coba lagi.')}
   b.disabled=false;
 };
-$('peopleBtn').onclick=()=>{$('dlgErr').textContent='';people();$('people').showModal()};
+$('peopleBtn').onclick=()=>{people();$('people').showModal()};
+/* ---------- Pengaturan ---------- */
+const stDlg=$('setelan');
+function stTab(t,masuk){for(const b of stDlg.querySelectorAll('[data-tab]'))b.classList.toggle('on',b.dataset.tab===t);for(const d of stDlg.querySelectorAll('[data-panel]'))d.classList.toggle('on',d.dataset.panel===t);stDlg.classList.toggle('masuk',!!masuk);stDlg.querySelector('.stIsi').scrollTop=0}
+function bukaSetelan(t){$('dlgErr').textContent='';$('stEmail').textContent=S.email||'';people();gambarGrup();gambarPilih();stTab(t||'profil',!!t);$('app').classList.remove('laci');stDlg.showModal()}
+for(const b of stDlg.querySelectorAll('[data-tab]'))b.onclick=()=>stTab(b.dataset.tab,true);
+$('stBalik').onclick=()=>stDlg.classList.remove('masuk');
+$('stTutup').onclick=()=>stDlg.close();
+$('gear').onclick=()=>bukaSetelan();
+$('sayaBtn').onclick=()=>S.me&&lihat(S.me);
+const SET={anim:['tic-anim','1'],teks:['tic-teks','sedang'],stk:['tic-stiker','selalu']};
+const ambil=k=>{try{return localStorage.getItem(SET[k][0])||SET[k][1]}catch{return SET[k][1]}};
+function terapkan(){const h=document.documentElement;h.classList.toggle('hemat',ambil('anim')==='0');h.dataset.teks=ambil('teks');h.classList.toggle('stkDiam',ambil('stk')==='sentuh')}
+function gambarPilih(){for(const g of document.querySelectorAll('.pilih[data-set]'))for(const b of g.children)b.classList.toggle('on',b.dataset.v===ambil(g.dataset.set))}
+for(const g of document.querySelectorAll('.pilih[data-set]'))for(const b of g.children)b.onclick=()=>{try{localStorage.setItem(SET[g.dataset.set][0],b.dataset.v)}catch{}terapkan();gambarPilih()};
+terapkan();
 $('close').onclick=()=>$('people').close();
 $('zoom').onclick=()=>$('zoom').close();
 /* ---------- Profil ---------- */
@@ -741,6 +827,7 @@ function gambarGrup(){
   $('bar').firstElementChild.textContent=window.ticGrup||'main';
   $('grups').replaceChildren(...g.map(([id,n])=>{const b=el('button',id===(window.ticGrup||'')?'on':'',n);b.type='button';b.onclick=()=>{if(id===(window.ticGrup||''))return;try{localStorage.setItem('tic-grup',id)}catch{}location.reload()};return b}));
   $('grupBaru').hidden=(S.owner&&(window.ticGrup||'')==='')===false||be.buatGrup===undefined;
+  $('grupList').replaceChildren(...(g.length?g:[['',S.grupNama||'TIC']]).map(([id,n])=>{const on=id===(window.ticGrup||''),b=el('button',on?'on':'');b.type='button';b.append(el('span','',n),el('span','',on?'aktif':'buka'));b.onclick=()=>{if(on)return;try{localStorage.setItem('tic-grup',id)}catch{}location.reload()};return b}));
 }
 $('grupForm').onsubmit=e=>{e.preventDefault();const n=$('grupIn').value.trim();if(n==='')return;$('dlgErr').textContent='';
   be.buatGrup(n).then(id=>{try{localStorage.setItem('tic-grup',id)}catch{}location.reload()},x=>{$('dlgErr').textContent=x.message==='ada'?'Nama grup ini sudah dipakai.':'Grup gagal dibuat. Coba lagi.'})};
@@ -911,7 +998,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   const dot=any=>({x:Math.random()*w,y:any?Math.random()*h:h+10,r:.7+Math.random()*1.6,v:12+Math.random()*26,p:Math.random()*6.3});
   const fit=()=>{const k=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*k;c.height=h*k;x.setTransform(k,0,0,k,0,0);dots=Array.from({length:Math.min(70,Math.round(w*h/13000)+12)},()=>dot(true))};
   const draw=t=>{
-    requestAnimationFrame(draw);if(t-last<32)return;
+    requestAnimationFrame(draw);if(t-last<32||document.documentElement.classList.contains('hemat'))return;
     const dt=Math.min(.1,(t-last)/1000);last=t;x.clearRect(0,0,w,h);
     dots.forEach((d,i)=>{
       d.y-=d.v*dt;d.x+=Math.sin(t/1400+d.p)*10*dt;if(d.y<-10)d=dots[i]=dot(false);

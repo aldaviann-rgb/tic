@@ -78,6 +78,33 @@
     'Foto': ['Photo', '照片'],
     'Suara': ['Voice', '语音'],
     'Stiker': ['Sticker', '贴纸'],
+    'Pengaturan': ['Settings', '设置'],
+    '‹ Pengaturan': ['‹ Settings', '‹ 设置'],
+    'Tampilan': ['Appearance', '外观'],
+    'Grup': ['Groups', '群组'],
+    'Akun': ['Account', '账户'],
+    'Suara penguin': ['Penguin sound', '企鹅提示音'],
+    'Bunyi saat ada pesan masuk dan TIC sedang terbuka.': ['Plays when a message arrives while TIC is open.', 'TIC 打开时收到消息会响。'],
+    'Notifikasi push': ['Push notifications', '推送通知'],
+    'Pemberitahuan di HP atau laptop walaupun TIC sedang ditutup.': ['Alerts on your phone or laptop even when TIC is closed.', '即使 TIC 已关闭，手机或电脑也会收到提醒。'],
+    'Animasi latar': ['Background animation', '背景动画'],
+    'Matikan supaya lebih hemat baterai.': ['Turn off to save battery.', '关闭可节省电量。'],
+    'Ukuran tulisan chat': ['Chat text size', '聊天字号'],
+    'Kecil': ['Small', '小'],
+    'Sedang': ['Medium', '中'],
+    'Besar': ['Large', '大'],
+    'Stiker bergerak': ['Animated stickers', '动态贴纸'],
+    'Selalu': ['Always', '始终'],
+    'Saat disentuh': ['On touch', '触碰时'],
+    'Nyala': ['On', '开'],
+    'Mati': ['Off', '关'],
+    'Pengaturan tampilan hanya berlaku di perangkat ini.': ['Appearance settings apply to this device only.', '外观设置只对此设备生效。'],
+    'Pindah grup': ['Switch group', '切换群组'],
+    'aktif': ['active', '当前'],
+    'buka': ['open', '打开'],
+    'Hanya admin yang bisa melihat bagian ini.': ['Only the admin can see this section.', '只有管理员能看到此部分。'],
+    'Login sebagai': ['Logged in as', '登录账号'],
+    'Foto, nama dan bio berlaku di semua grup kamu.': ['Photo, name and bio apply to all your groups.', '头像、名字和简介适用于你的所有群组。'],
     'Profil kamu': ['Your profile', '你的资料'],
     'Edit profil': ['Edit profile', '编辑资料'],
     'Profil': ['Profile', '资料'],
@@ -213,7 +240,7 @@
   const bagian = document.createElement('section'), judul = document.createElement('h2');
   judul.textContent = 'Bahasa';
   bagian.append(judul, pilih());
-  document.getElementById('admin').before(bagian);
+  const sini = document.getElementById('bahasaSini'); if (sini) sini.append(bagian); else document.getElementById('admin').before(bagian);
   if (no === -1) return;
   semua(document.body);
   new MutationObserver(l => { for (const m of l) { if (m.type === 'attributes') atribut(m.target); else m.addedNodes.forEach(semua); } }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['title'] });
