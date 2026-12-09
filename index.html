@@ -301,6 +301,10 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
 #kGh{background:#24292f;border:1px solid var(--line);--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='5' r='2'/%3E%3Ccircle cx='6' cy='19' r='2'/%3E%3Ccircle cx='18' cy='7' r='2'/%3E%3Cpath d='M6 7v10M18 9a6 6 0 0 1-6 6H8'/%3E%3C/svg%3E")}
 .stCopy{margin:0 0 10px;text-align:center;font-size:12px;color:var(--dim)}
 .stMenu .stX{margin-top:0}
+#umForm{flex-direction:column;gap:6px;margin-bottom:14px}#umForm label{font-size:13px;color:var(--dim);margin-top:6px}#umForm h3{margin:14px 0 2px}
+#umIsi{resize:vertical;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 12px;font-size:16px;line-height:22px}
+#umSisa{align-self:flex-end;color:var(--dim);font-size:12px}#umKirim{align-self:flex-start;margin-top:4px}
+#umGrup{display:flex;flex-wrap:wrap;gap:8px 18px}.umG{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text);margin:0}.umG input{flex:none;width:18px;height:18px;accent-color:var(--amber)}
 </style>
 </head>
 <body>
@@ -358,7 +362,7 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
 </dialog>
 <dialog id="setelan" aria-label="Pengaturan">
   <div class="stMenu"><h2>Pengaturan</h2>
-    <button type="button" data-tab="profil">Profil</button><button type="button" data-tab="notif">Notifikasi</button><button type="button" data-tab="tampil">Tampilan</button><button type="button" data-tab="grup">Grup</button><button type="button" data-tab="akun">Akun</button>
+    <button type="button" data-tab="profil">Profil</button><button type="button" data-tab="notif">Notifikasi</button><button type="button" data-tab="umum" id="tabUmum" hidden>Pengumuman</button><button type="button" data-tab="tampil">Tampilan</button><button type="button" data-tab="grup">Grup</button><button type="button" data-tab="akun">Akun</button>
     <div class="stKontak"><a id="kWa" href="https://wa.me/601133354672" target="_blank" rel="noopener" title="WhatsApp" aria-label="Chat lewat WhatsApp"></a><a id="kTg" href="https://t.me/alifutama01" target="_blank" rel="noopener" title="Telegram" aria-label="Chat lewat Telegram"></a><a id="kGh" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub" hidden></a></div>
     <p class="stCopy">&copy; 2026 HCR-Tech by alif utama</p>
     <button type="button" id="stTutup" class="stX">Tutup</button></div>
@@ -372,6 +376,13 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
       <h3>Suara penguin</h3><p class="stKet">Bunyi saat ada pesan masuk dan TIC sedang terbuka.</p>
       <div class="foot"><button id="sound"></button><button id="tes">Tes bunyi</button></div>
       <h3>Notifikasi push</h3><p class="stKet">Pemberitahuan di HP atau laptop walaupun TIC sedang ditutup.</p><div id="pushSini"></div></div>
+    <div data-panel="umum"><h2>Pengumuman</h2><p class="stKet">Kirim notifikasi langsung ke HP semua anggota. Tidak muncul di obrolan.</p>
+      <form id="umForm"><label for="umJudul">Judul</label><input id="umJudul" maxlength="60" placeholder="Pengumuman TIC">
+        <label for="umIsi">Isi</label><textarea id="umIsi" maxlength="300" rows="4" required placeholder="Tulis pengumuman"></textarea><small id="umSisa">0/300</small>
+        <h3>Kirim ke</h3><div id="umGrup"></div>
+        <p id="umInfo" class="stKet" role="status"></p>
+        <button class="main" id="umKirim">Kirim pengumuman</button></form>
+      <p class="stKet">Hanya sampai ke anggota yang sudah menyalakan notifikasi push.</p></div>
     <div data-panel="tampil"><h2>Tampilan</h2>
       <div id="bahasaSini"></div>
       <h3>Animasi latar</h3><p class="stKet">Matikan supaya lebih hemat baterai.</p><div class="pilih" data-set="anim"><button type="button" data-v="1">Nyala</button><button type="button" data-v="0">Mati</button></div>
@@ -775,10 +786,25 @@ $('peopleBtn').onclick=()=>{people();$('people').showModal()};
 /* ---------- Pengaturan ---------- */
 const stDlg=$('setelan');
 function stTab(t,masuk){for(const b of stDlg.querySelectorAll('[data-tab]'))b.classList.toggle('on',b.dataset.tab===t);for(const d of stDlg.querySelectorAll('[data-panel]'))d.classList.toggle('on',d.dataset.panel===t);stDlg.classList.toggle('masuk',!!masuk);stDlg.querySelector('.stIsi').scrollTop=0}
-function bukaSetelan(t){$('dlgErr').textContent='';$('stEmail').textContent=S.email||'';people();gambarGrup();gambarPilih();stTab(t||'profil',!!t);$('app').classList.remove('laci');stDlg.showModal()}
+function bukaSetelan(t){$('dlgErr').textContent='';gambarUmum();$('stEmail').textContent=S.email||'';people();gambarGrup();gambarPilih();stTab(t||'profil',!!t);$('app').classList.remove('laci');stDlg.showModal()}
 for(const b of stDlg.querySelectorAll('[data-tab]'))b.onclick=()=>stTab(b.dataset.tab,true);
 $('stBalik').onclick=()=>stDlg.classList.remove('masuk');
 $('stTutup').onclick=()=>stDlg.close();
+function gambarUmum(){$('tabUmum').hidden=!S.owner;$('umInfo').textContent='';$('umGrup').replaceChildren(...((S.grup&&S.grup.length)?S.grup:[['',S.grupNama||'TIC']]).map(([id,n])=>{const l=el('label','umG'),c=el('input');c.type='checkbox';c.checked=true;c.value=id;l.append(c,n);return l}))}
+$('umIsi').oninput=()=>{$('umSisa').textContent=$('umIsi').value.length+'/300'};
+$('umForm').onsubmit=async e=>{
+  e.preventDefault();const b=$('umKirim'),isi=$('umIsi').value.trim(),judul=$('umJudul').value.trim();
+  if(!isi)return;
+  if(!window.ticPush?.umum){$('umInfo').textContent='Notifikasi push belum disiapkan di TIC ini.';return}
+  const gs=[...$('umGrup').querySelectorAll('input:checked')].map(c=>c.value);
+  if(!gs.length){$('umInfo').textContent='Pilih minimal satu grup.';return}
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Yakin kirim?';setTimeout(()=>{delete b.dataset.ok;b.textContent='Kirim pengumuman'},4000);return}
+  delete b.dataset.ok;b.disabled=true;b.textContent='Mengirim…';$('umInfo').textContent='';let n=0,ok=0;
+  for(const g of gs){try{const h=await ticPush.umum(judul,isi,g);if(Array.isArray(h.hasil)){ok++;n+=h.hasil.filter(s=>s>=200&&s<300).length}}catch{}}
+  b.disabled=false;b.textContent='Kirim pengumuman';
+  $('umInfo').textContent=ok?'Terkirim ke '+n+' perangkat.':'Pengumuman gagal dikirim. Coba lagi.';
+  if(ok){$('umIsi').value='';$('umJudul').value='';$('umSisa').textContent='0/300'}
+};
 {const m=/^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);if(m){$('kGh').href='https://github.com/'+m[1];$('kGh').hidden=false}}
 $('gear').onclick=()=>bukaSetelan();
 $('sayaBtn').onclick=()=>S.me&&lihat(S.me);
