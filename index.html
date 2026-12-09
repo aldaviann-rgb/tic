@@ -290,6 +290,17 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
 #muat .mTeks{margin:0;color:#8fadc6;font:13px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.2em}
 #muat .mTeks span{animation:mKedip 1s steps(1) infinite}@keyframes mKedip{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){#muat *{animation:none!important}#muat .arus{display:none}}
+
+.stKontak{margin-top:auto;display:flex;justify-content:center;gap:14px;padding:16px 0 6px}
+.stKontak a{width:42px;height:42px;border-radius:50%;display:grid;place-content:center;transition:transform .15s,filter .15s}
+.stKontak a[hidden]{display:none}
+.stKontak a:hover{transform:translateY(-2px);filter:brightness(1.15)}
+.stKontak a::before{content:"";width:22px;height:22px;background:#fff;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#kWa{background:#25d366;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1.3-3.9A8.5 8.5 0 1 1 8 19z'/%3E%3Cpath d='M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z' fill='black' stroke-width='1'/%3E%3C/svg%3E")}
+#kTg{background:#2aabee;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 4L3 11l6 2 2 6 3-4 4 3z'/%3E%3Cpath d='M9 13l9-6'/%3E%3C/svg%3E")}
+#kGh{background:#24292f;border:1px solid var(--line);--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='5' r='2'/%3E%3Ccircle cx='6' cy='19' r='2'/%3E%3Ccircle cx='18' cy='7' r='2'/%3E%3Cpath d='M6 7v10M18 9a6 6 0 0 1-6 6H8'/%3E%3C/svg%3E")}
+.stCopy{margin:0 0 10px;text-align:center;font-size:12px;color:var(--dim)}
+.stMenu .stX{margin-top:0}
 </style>
 </head>
 <body>
@@ -348,6 +359,8 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
 <dialog id="setelan" aria-label="Pengaturan">
   <div class="stMenu"><h2>Pengaturan</h2>
     <button type="button" data-tab="profil">Profil</button><button type="button" data-tab="notif">Notifikasi</button><button type="button" data-tab="tampil">Tampilan</button><button type="button" data-tab="grup">Grup</button><button type="button" data-tab="akun">Akun</button>
+    <div class="stKontak"><a id="kWa" href="https://wa.me/601113302426" target="_blank" rel="noopener" title="WhatsApp" aria-label="Chat lewat WhatsApp"></a><a id="kTg" href="https://t.me/alifutama01" target="_blank" rel="noopener" title="Telegram" aria-label="Chat lewat Telegram"></a><a id="kGh" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub" hidden></a></div>
+    <p class="stCopy">&copy; 2026 HCR-Tech by alif utama</p>
     <button type="button" id="stTutup" class="stX">Tutup</button></div>
   <div class="stIsi">
     <button type="button" id="stBalik" class="plain">‹ Pengaturan</button>
@@ -766,6 +779,7 @@ function bukaSetelan(t){$('dlgErr').textContent='';$('stEmail').textContent=S.em
 for(const b of stDlg.querySelectorAll('[data-tab]'))b.onclick=()=>stTab(b.dataset.tab,true);
 $('stBalik').onclick=()=>stDlg.classList.remove('masuk');
 $('stTutup').onclick=()=>stDlg.close();
+{const m=/^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);if(m){$('kGh').href='https://github.com/'+m[1];$('kGh').hidden=false}}
 $('gear').onclick=()=>bukaSetelan();
 $('sayaBtn').onclick=()=>S.me&&lihat(S.me);
 const SET={anim:['tic-anim','1'],teks:['tic-teks','sedang'],stk:['tic-stiker','selalu']};

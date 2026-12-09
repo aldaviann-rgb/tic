@@ -80,6 +80,8 @@
     'Stiker': ['Sticker', '贴纸'],
     'memuat': ['loading', '加载中'],
     'Pengaturan': ['Settings', '设置'],
+    'Chat lewat WhatsApp': ['Chat on WhatsApp', '通过 WhatsApp 聊天'],
+    'Chat lewat Telegram': ['Chat on Telegram', '通过 Telegram 聊天'],
     '‹ Pengaturan': ['‹ Settings', '‹ 设置'],
     'Tampilan': ['Appearance', '外观'],
     'Grup': ['Groups', '群组'],
