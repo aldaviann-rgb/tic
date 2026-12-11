@@ -321,6 +321,9 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
 .ruangOrang .bicara .nm{color:var(--text)}
 .ruangOrang i{font-style:normal;font-size:11px}
 #callTuli{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18v-6a9 9 0 0 1 18 0v6'/%3E%3Cpath d='M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z'/%3E%3C/svg%3E")}#callTuli.mati{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18v-6a9 9 0 0 1 18 0v6'/%3E%3Cpath d='M21 19a2 2 0 0 1-2 2h-1v-7h3zM3 19a2 2 0 0 0 2 2h1v-7H3z'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E")}#callTuli.mati,#callMic.mati{border-color:var(--red);color:var(--red)}
+.row::after{content:"";position:absolute;left:-40px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;opacity:var(--geser,0);transform:scale(calc(.6 + var(--geser,0) * .4));background:#ffffff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6f1fb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 14L4 9l5-5'/%3E%3Cpath d='M4 9h10a6 6 0 0 1 6 6v4'/%3E%3C/svg%3E") center/16px no-repeat;pointer-events:none}
+.row.siap::after{background-color:var(--amber)}
+#log{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -471,6 +474,8 @@ async function firebaseBackend(){
     },
     async media(id,v){return(await D.get(r(mb()+(v?'videos/':'media/')+id))).val()},
     del(id){const b=mb();return D.update(r('/'),{[b+'media/'+id]:null,[b+'videos/'+id]:null,[b+'messages/'+id]:null})},
+    stikerBaru(v){return D.set(D.push(r('stiker')),{uid:S.me,nama:v.nama,data:v.data,at:D.serverTimestamp()})},
+    stikerHapus(id){return D.remove(r('stiker/'+id))},
     dmWatch(pair,cb){return D.onChildAdded(D.query(r('dm/'+pair+'/messages'),D.limitToLast(1)),s=>cb(row(s)),()=>{})},
     typing(v){return v?D.set(r('typing/'+S.me),true):D.remove(r('typing/'+S.me))},
     rename(n){return D.set(r('profiles/'+S.me),{name:n})},
@@ -513,6 +518,7 @@ async function firebaseBackend(){
     if(owner)val('members',mails);
     D.onValue(r('call/peers'),s=>onGrupPeers(s.val()||{}),()=>{S.callOff=true});
     D.onValue(r('suara/peers'),s=>onSuara(s.val()||{}),()=>{S.suaraOff=true});
+    D.onValue(r('stiker'),s=>window.ticStiker?.setGrup(s.val()||{}),()=>{S.stikerOff=true});
     await startChans();
     D.onValue(r('.info/connected'),async s=>{
       net(s.val());if(!s.val())return;
@@ -571,6 +577,8 @@ function demoBackend(){
     async media(i){return store[i]},async del(i){const k=all.findIndex(m=>m.id===i);if(k>=0)tell(all.splice(k,1)[0],1)},
     async load(ch){const k=S.dm?.pair;return all.filter(m=>k?m.dm===k:!m.dm&&(m.ch||null)===ch).slice(-PAGE)},
     live(ch,first,add,rem,chg){const k=S.dm?.pair,f=(m,gone)=>{if(k?m.dm===k:!m.dm&&(m.ch||null)===ch)gone==='ubah'?chg(m):gone?rem(m.id):add(m)};subs.add(f);return()=>subs.delete(f)},
+    async stikerBaru(v){const g=window.__stkDemo||={};g[id()]={uid:'me',...v,at:Date.now()};window.ticStiker?.setGrup({...g})},
+    async stikerHapus(k){const g=window.__stkDemo||{};delete g[k];window.ticStiker?.setGrup({...g})},
     dmWatch(pair,cb){const l=all.filter(m=>m.dm===pair).pop();if(l)cb(l);const f=(m,gone)=>{if(m.dm===pair&&!gone)cb(m)};subs.add(f);return()=>subs.delete(f)},
     async edit(i,text){const m=all.find(x=>x.id===i);if(m){m.text=text;m.ed=Date.now();tell({...m},'ubah')}},
     async search(){return all.slice()},
@@ -630,6 +638,16 @@ async function loadMedia(m,slot){
   }catch{slot.textContent='Gagal dimuat. Ketuk untuk coba lagi.';slot.onclick=()=>loadMedia(m,slot)}
 }
 const seen=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){seen.unobserve(e.target);loadMedia(S.msgs.get(e.target.dataset.m)||{},e.target)}},{root:log,rootMargin:'300px'});
+function geser(row,aksi){
+  let sx=0,sy=0,dx=0,arah=null;
+  const lepas=jadi=>{row.style.transition='transform .2s ease-out';row.style.transform='';row.style.removeProperty('--geser');row.classList.remove('siap');if(jadi&&arah==='x'&&dx>=60)aksi();arah=null;dx=0};
+  row.addEventListener('touchstart',e=>{if(e.touches.length>1)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;dx=0;arah=sx<24?'y':null;row.style.transition='none'},{passive:true});
+  row.addEventListener('touchmove',e=>{const t=e.touches[0],x=t.clientX-sx,y=t.clientY-sy;
+    if(arah===null&&(Math.abs(x)>10||Math.abs(y)>10))arah=x>0&&Math.abs(x)>Math.abs(y)*1.3?'x':'y';
+    if(arah!=='x')return;dx=Math.max(0,Math.min(90,x));row.style.transform='translateX('+dx+'px)';row.style.setProperty('--geser',Math.min(1,dx/60).toFixed(2));
+    const siap=dx>=60;if(siap&&!row.classList.contains('siap'))navigator.vibrate?.(12);row.classList.toggle('siap',siap)},{passive:true});
+  row.addEventListener('touchend',()=>lepas(true));row.addEventListener('touchcancel',()=>lepas(false));
+}
 function build(m){
   const row=el('article','row');row.id='r'+m.id;
   const meta=el('div','meta'),pp=el('span','pp'),nick=el('span','nick',nameOf(m.uid)),jam=new Date(m.at).toLocaleTimeString(window.ticLocale,{hour:'2-digit',minute:'2-digit'});nick.dataset.uid=pp.dataset.ava=m.uid;nick.onclick=pp.onclick=e=>{e.stopPropagation();lihat(m.uid)};pp.append(ava(m.uid));
@@ -639,7 +657,8 @@ function build(m){
   const stk=window.ticStiker?.cek(m.text);
   if(stk)body.append(ticStiker.gambar(stk));else if(m.text)body.append(rich(m.text));
   const acts=el('div','acts'),rep=el('button','plain','Balas');
-  rep.onclick=()=>{S.reply={uid:m.uid,text:preview(m)};$('replyBar').hidden=false;$('replyBar').firstElementChild.textContent='Membalas '+nameOf(m.uid)+': '+S.reply.text;$('input').focus()};
+  const balas=()=>{S.edit=null;S.reply={uid:m.uid,text:preview(m)};$('replyBar').hidden=false;$('replyBar').firstElementChild.textContent='Membalas '+nameOf(m.uid)+': '+S.reply.text;$('input').focus()};
+  rep.onclick=balas;geser(row,balas);
   acts.append(rep);
   if(m.uid===S.me&&m.type==='text'&&!stk){const ed=el('button','plain','Edit');ed.onclick=e=>{e.stopPropagation();mulaiEdit(m)};acts.append(ed)}
   if(sebutSaya(m))row.classList.add('tag');
@@ -745,7 +764,10 @@ $('lpKamera').onclick=()=>{lp(false);$('kam').click()};
 $('lpVideo').onclick=()=>{lp(false);$('video')?.click()};
 $('lpStiker').onclick=e=>{e.stopPropagation();lp(false);$('stiker').click()};
 $('kam').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)sendPhoto(f)};
-if(window.ticStiker)ticStiker.pasang($('stiker'),id=>post({type:'text',text:'[stiker:'+id+']'}).catch(()=>err('Stiker gagal terkirim. Coba lagi.')));
+if(window.ticStiker)ticStiker.pasang($('stiker'),id=>post({type:'text',text:'[stiker:'+id+']'}).catch(()=>err('Stiker gagal terkirim. Coba lagi.')),{
+  simpan:v=>{if(S.stikerOff)return Promise.reject(err('Stiker grup belum diizinkan. Perbarui Rules di Firebase, lalu muat ulang halaman.'));return be.stikerBaru(v)},
+  hapus:id=>be.stikerHapus(id).catch(()=>err('Stiker gagal dihapus. Coba lagi.')),
+  bolehHapus:v=>v.uid===S.me||S.owner});
 async function shrink(f){
   const url=URL.createObjectURL(f),i=new Image();
   try{i.src=url;await i.decode();

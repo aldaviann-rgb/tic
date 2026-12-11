@@ -122,36 +122,192 @@ ${s.ki ?? sirip('ki', 18)}${s.ka ?? sirip('ka', -18)}${s.depan || ''}</g>`;
 @media(prefers-reduced-motion:reduce){.stk *{animation:none!important}}`;
   document.head.append(gaya);
 
+  const gaya2 = document.createElement('style');
+  gaya2.textContent = `
+.stk img{width:100%;height:100%;object-fit:contain;display:block;-webkit-user-drag:none}
+.stk.kosong{display:grid;place-content:center;color:var(--dim,#8aa3bd);font-size:12px;border:1px dashed var(--line,#1f3b5c);border-radius:8px}
+#stkPanel h3+.stkPil{margin-bottom:12px}
+#stkPanel .stkBuat .plus{width:100%;aspect-ratio:1;display:grid;place-content:center;font-size:30px;color:var(--amber,#ffcf70);border:1px dashed var(--amber,#ffcf70);border-radius:8px}
+#stkPanel .stkPil button{position:relative}
+#stkPanel .stkHapus{position:absolute;top:0;right:0;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;font-size:13px;line-height:1;display:none;background:#0b1a2b;border:1px solid var(--line,#1f3b5c);color:var(--dim,#8aa3bd)}
+#stkPanel .stkPil button:hover .stkHapus,#stkPanel .stkPil button:focus-within .stkHapus,#stkPanel.ubah .stkHapus{display:block}
+#stkPanel .stkAtas{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 8px}
+#stkPanel .stkAtas h3{margin:0}#stkPanel .stkAtas button{min-height:0;padding:2px 8px;font-size:12px}
+#stkBuat{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+#stkBuat .kanvas{display:flex;justify-content:center;margin:6px 0 12px}
+#stkBuat canvas{width:220px;height:220px;border-radius:10px;touch-action:none;cursor:grab;background:repeating-conic-gradient(#1a2a3d 0 25%,#0e1b2b 0 50%) 0 0/20px 20px}
+#stkBuat .baris{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+#stkBuat label{font-size:13px;color:var(--dim,#8aa3bd);display:block;margin-top:8px}
+#stkBuat input[type=text]{width:100%;margin-top:4px}
+#stkBuat input[type=range]{flex:1;accent-color:var(--amber,#ffcf70)}
+#stkBuat .pilih2 button{min-height:34px;padding:2px 12px;border-radius:17px;font-size:13px}
+#stkBuat .pilih2 button.on{background:var(--amber,#ffcf70);border-color:var(--amber,#ffcf70);color:#00131f;font-weight:600}
+#stkBuat .ket{font-size:12px;color:var(--dim,#8aa3bd);margin:4px 0 0}
+#stkBuat .err{color:var(--red,#ff7b72);font-size:13px;min-height:1em;margin:8px 0 0}
+#stkBuat .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}`;
+  document.head.append(gaya2);
+
+  let grup = {};
+  const ID = /^[-_A-Za-z0-9]{1,40}$/;
+  const isiGrup = (d, id) => {
+    const s = grup[id];
+    d.replaceChildren(); d.classList.toggle('kosong', !s);
+    if (s && typeof s.data === 'string' && /^data:image\/(webp|png);base64,/.test(s.data)) {
+      const i = document.createElement('img'); i.alt = ''; i.src = s.data; i.draggable = false; d.append(i);
+      d.setAttribute('aria-label', 'Stiker ' + (s.nama || ''));
+    } else d.textContent = 'Stiker';
+  };
   const gambar = id => {
     const d = document.createElement('div');
-    d.className = 'stk'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'Stiker ' + daftar[id][0]);
+    d.className = 'stk'; d.setAttribute('role', 'img');
+    if (id.startsWith('c:')) { d.dataset.c = id.slice(2); isiGrup(d, id.slice(2)); return d; }
+    d.setAttribute('aria-label', 'Stiker ' + daftar[id][0]);
     d.innerHTML = daftar[id][1];
     return d;
   };
-  const cek = t => { const m = /^\[stiker:([a-z]+)\]$/.exec(t || ''); return m && Object.hasOwn(daftar, m[1]) ? m[1] : null; };
+  const cek = t => {
+    const m = /^\[stiker:(c:)?([-_A-Za-z0-9]{1,40})\]$/.exec(t || '');
+    if (!m) return null;
+    if (m[1]) return 'c:' + m[2];
+    return Object.hasOwn(daftar, m[2]) ? m[2] : null;
+  };
+  function setGrup(v) {
+    grup = v && typeof v === 'object' ? v : {};
+    for (const d of document.querySelectorAll('.stk[data-c]')) isiGrup(d, d.dataset.c);
+    segar?.();
+  }
+  let segar = null;
 
-  function pasang(tombol, pilih) {
+  /* ---------- pembuat stiker ---------- */
+  function buatDialog(simpan) {
+    const dl = document.createElement('dialog'); dl.id = 'stkBuat'; dl.setAttribute('aria-label', 'Buat stiker');
+    dl.innerHTML = `<h2>Buat stiker</h2>
+<div class="kanvas"><canvas width="256" height="256" aria-label="Pratinjau stiker"></canvas></div>
+<div class="baris"><button type="button" class="main pilihFoto">Pilih foto</button><span class="ket">Geser foto di kotak untuk mengatur posisi.</span></div>
+<input type="file" accept="image/*" hidden>
+<label>Perbesar</label><div class="baris"><input type="range" class="zoom" min="1" max="3" step="0.01" value="1" aria-label="Perbesar"></div>
+<label>Bentuk</label><div class="baris pilih2 bentuk"><button type="button" data-v="kotak">Kotak</button><button type="button" data-v="bulat">Bulat</button><button type="button" data-v="penuh">Utuh</button></div>
+<label>Bingkai putih</label><div class="baris pilih2 bingkai"><button type="button" data-v="1">Ada</button><button type="button" data-v="0">Tanpa</button></div>
+<label>Tulisan (opsional)<input type="text" class="teks" maxlength="24" placeholder="contoh: GAS!"></label>
+<label>Nama stiker<input type="text" class="nama" maxlength="20" placeholder="contoh: Deni kaget"></label>
+<p class="err" role="alert"></p>
+<div class="foot"><button type="button" class="batal">Batal</button><button type="button" class="main simpan">Simpan stiker</button></div>`;
+    document.body.append(dl);
+    const q = s => dl.querySelector(s), cv = q('canvas'), x = cv.getContext('2d'), N = 256;
+    let img = null, zoom = 1, px = 0, py = 0, bentuk = 'kotak', bingkai = '1';
+    const pilihan = (sel, nilai, set) => { for (const b of q(sel).children) { b.classList.toggle('on', b.dataset.v === nilai); b.onclick = () => { set(b.dataset.v); pilihan(sel, b.dataset.v, set); lukis(); }; } };
+    pilihan('.bentuk', bentuk, v => bentuk = v); pilihan('.bingkai', bingkai, v => bingkai = v);
+    function jalur(c, pad) {
+      c.beginPath();
+      if (bentuk === 'bulat') c.arc(N / 2, N / 2, N / 2 - pad, 0, Math.PI * 2);
+      else if (c.roundRect) c.roundRect(pad, pad, N - pad * 2, N - pad * 2, 28); else c.rect(pad, pad, N - pad * 2, N - pad * 2);
+    }
+    function lukis() {
+      x.clearRect(0, 0, N, N);
+      if (!img) { x.fillStyle = '#8aa3bd'; x.font = '600 16px system-ui,sans-serif'; x.textAlign = 'center'; x.fillText('Pilih foto dulu', N / 2, N / 2); return; }
+      const pad = bingkai === '1' && bentuk !== 'penuh' ? 8 : 2;
+      const w = img.naturalWidth, h = img.naturalHeight;
+      const dasar = bentuk === 'penuh' ? Math.min((N - 4) / w, (N - 4) / h) : Math.max(N / w, N / h);
+      const k = dasar * zoom, dw = w * k, dh = h * k;
+      const ox = (N - dw) / 2 + px, oy = (N - dh) / 2 + py;
+      x.save();
+      if (bentuk !== 'penuh') {
+        if (bingkai === '1') { jalur(x, 2); x.fillStyle = '#fff'; x.fill(); }
+        jalur(x, pad); x.clip();
+      }
+      x.drawImage(img, ox, oy, dw, dh);
+      x.restore();
+      const t = q('.teks').value.trim();
+      if (t) {
+        let n = 38; x.font = `900 ${n}px "Arial Black",Impact,system-ui,sans-serif`;
+        while (x.measureText(t).width > N - 24 && n > 14) { n -= 2; x.font = `900 ${n}px "Arial Black",Impact,system-ui,sans-serif`; }
+        x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
+        x.lineWidth = Math.max(4, n / 5); x.strokeStyle = '#000'; x.strokeText(t, N / 2, N - 20);
+        x.fillStyle = '#fff'; x.fillText(t, N / 2, N - 20);
+      }
+    }
+    // geser foto
+    let tarik = null;
+    cv.onpointerdown = e => { if (!img) return; cv.setPointerCapture(e.pointerId); tarik = { x: e.clientX, y: e.clientY, px, py }; cv.style.cursor = 'grabbing'; };
+    cv.onpointermove = e => { if (!tarik) return; const k = N / cv.clientWidth; px = tarik.px + (e.clientX - tarik.x) * k; py = tarik.py + (e.clientY - tarik.y) * k; lukis(); };
+    cv.onpointerup = cv.onpointercancel = () => { tarik = null; cv.style.cursor = ''; };
+    q('.zoom').oninput = e => { zoom = +e.target.value; lukis(); };
+    q('.teks').oninput = lukis;
+    const file = q('input[type=file]');
+    q('.pilihFoto').onclick = () => file.click();
+    file.onchange = () => {
+      const f = file.files[0]; file.value = ''; if (!f) return;
+      const u = URL.createObjectURL(f), i = new Image();
+      i.onload = () => { URL.revokeObjectURL(u); img = i; zoom = 1; px = py = 0; q('.zoom').value = 1; q('.err').textContent = ''; q('.pilihFoto').textContent = 'Ganti foto'; lukis(); };
+      i.onerror = () => { URL.revokeObjectURL(u); q('.err').textContent = 'Foto ini tidak bisa dibuka. Coba JPG atau PNG.'; };
+      i.src = u;
+    };
+    function ekspor() {
+      for (const [mime, qs] of [['image/webp', [0.9, 0.8, 0.65, 0.5]], ['image/png', [1]]]) {
+        for (const kualitas of qs) {
+          const d = cv.toDataURL(mime, kualitas);
+          if (d.startsWith('data:' + mime) && d.length <= 140000) return d;
+          if (d.startsWith('data:' + mime) === false) break;
+        }
+      }
+      const kecil = document.createElement('canvas'); kecil.width = kecil.height = 160;
+      kecil.getContext('2d').drawImage(cv, 0, 0, 160, 160);
+      const d = kecil.toDataURL('image/png');
+      return d.length <= 140000 ? d : null;
+    }
+    q('.batal').onclick = () => dl.close();
+    dl.addEventListener('close', () => dl.remove());
+    q('.simpan').onclick = async () => {
+      const e = q('.err'), nama = q('.nama').value.trim() || q('.teks').value.trim() || 'Stiker';
+      if (!img) { e.textContent = 'Pilih foto dulu.'; return; }
+      const data = ekspor();
+      if (!data) { e.textContent = 'Stiker terlalu besar. Coba perkecil atau pilih foto lain.'; return; }
+      const b = q('.simpan'); b.disabled = true; b.textContent = 'Menyimpan…'; e.textContent = '';
+      try { await simpan({ nama: nama.slice(0, 20), data }); dl.close(); }
+      catch { e.textContent = 'Stiker gagal disimpan. Coba lagi.'; b.disabled = false; b.textContent = 'Simpan stiker'; }
+    };
+    lukis();
+    dl.showModal();
+  }
+
+  function pasang(tombol, pilih, opsi = {}) {
     let panel = null;
-    const tutup = () => { if (panel) { panel.remove(); panel = null; document.removeEventListener('pointerdown', luar, true); document.removeEventListener('keydown', esc, true); } };
-    const luar = e => { if (panel && !panel.contains(e.target) && e.target !== tombol) tutup(); };
-    const esc = e => { if (e.key === 'Escape') { e.preventDefault(); tutup(); tombol.focus(); } };
+    const tutup = () => { if (panel) { panel.remove(); panel = null; segar = null; document.removeEventListener('pointerdown', luar, true); document.removeEventListener('keydown', esc, true); } };
+    const luar = e => { if (panel && !panel.contains(e.target) && e.target !== tombol && !e.target.closest?.('#stkBuat')) tutup(); };
+    const esc = e => { if (e.key === 'Escape' && !document.getElementById('stkBuat')) { e.preventDefault(); tutup(); tombol.focus(); } };
+    const ubin = (isi, label, klik) => { const b = document.createElement('button'); b.type = 'button'; b.title = label; b.append(isi, label); b.onclick = klik; return b; };
+    function bangun() {
+      const atas = document.createElement('div'); atas.className = 'stkAtas';
+      const h1 = document.createElement('h3'); h1.textContent = 'Stiker grup'; atas.append(h1);
+      const g1 = document.createElement('div'); g1.className = 'stkPil';
+      if (opsi.simpan) {
+        const plus = document.createElement('div'); plus.className = 'plus'; plus.textContent = '+';
+        const b = ubin(plus, 'Buat stiker', () => buatDialog(opsi.simpan)); b.classList.add('stkBuat'); g1.append(b);
+      }
+      const daftarGrup = Object.entries(grup).filter(([id, v]) => ID.test(id) && v && typeof v.data === 'string').sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+      for (const [id, v] of daftarGrup) {
+        const b = ubin(gambar('c:' + id), String(v.nama || 'Stiker'), () => { tutup(); pilih('c:' + id); });
+        if (opsi.bolehHapus?.(v)) {
+          const x = document.createElement('span'); x.className = 'stkHapus'; x.textContent = '×'; x.title = 'Hapus stiker'; x.setAttribute('role', 'button');
+          x.onclick = ev => { ev.stopPropagation(); if (x.dataset.ok) { opsi.hapus?.(id); } else { x.dataset.ok = 1; x.textContent = '?'; setTimeout(() => { delete x.dataset.ok; x.textContent = '×'; }, 3000); } };
+          b.append(x);
+        }
+        g1.append(b);
+      }
+      const h2 = document.createElement('h3'); h2.textContent = 'Stiker TIC';
+      const g2 = document.createElement('div'); g2.className = 'stkPil';
+      for (const id of Object.keys(daftar)) g2.append(ubin(gambar(id), daftar[id][0], () => { tutup(); pilih(id); }));
+      panel.replaceChildren(atas, g1, h2, g2);
+    }
     tombol.onclick = () => {
       if (panel) return tutup();
       panel = document.createElement('div'); panel.id = 'stkPanel';
-      const h = document.createElement('h3'); h.textContent = 'Stiker TIC';
-      const g = document.createElement('div'); g.className = 'stkPil';
-      for (const id of Object.keys(daftar)) {
-        const b = document.createElement('button'); b.type = 'button'; b.title = daftar[id][0];
-        b.append(gambar(id), daftar[id][0]);
-        b.onclick = () => { tutup(); pilih(id); };
-        g.append(b);
-      }
-      panel.append(h, g);
+      bangun(); segar = () => { if (panel) bangun(); };
       tombol.closest('footer').append(panel);
       document.addEventListener('pointerdown', luar, true); document.addEventListener('keydown', esc, true);
-      g.firstChild.focus({ preventScroll: true });
+      panel.querySelector('button')?.focus({ preventScroll: true });
     };
   }
 
-  window.ticStiker = { daftar, gambar, cek, pasang };
+  window.ticStiker = { daftar, gambar, cek, pasang, setGrup };
 })();
