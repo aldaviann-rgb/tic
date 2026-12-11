@@ -55,7 +55,7 @@
       } catch (e) { info.textContent = T('Notifikasi belum siap: ', 'Notifications not ready: ', '通知尚未就绪：') + (e.code || e.message); }
       gambar();
     },
-    kirim(id) { server({ pesan: id }).catch(() => {}); },
+    kirim(id, dm) { server(dm ? { pesan: id, dm } : { pesan: id }).catch(() => {}); },
     async umum(judul, isi, g) { const res = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ umum: { judul, isi }, g, token: await user.getIdToken() }) }); return res.json(); },
     telepon(sid) { if (Date.now() - telp > 60000) { telp = Date.now(); server({ telepon: sid }).catch(() => {}); } },
     keluar: mati
