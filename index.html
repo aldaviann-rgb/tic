@@ -158,7 +158,8 @@ footer{position:relative}
 .acts{position:absolute;right:16px;top:0;background:var(--panel);display:none;font-size:13px}
 .row:focus-within .acts,.row.sel .acts{display:flex}
 @media(hover:hover){.row:hover .acts{display:flex}}
-#bar{display:flex;gap:18px;padding:3px 16px max(3px,env(safe-area-inset-bottom));font-size:12px;background:#0b3a6e;white-space:nowrap}
+#bar{display:flex;gap:12px;padding:0 16px max(4px,env(safe-area-inset-bottom));font-size:12px;line-height:18px;background:none;color:var(--dim);white-space:nowrap;overflow:hidden}
+#bar>span:first-child,#on,#typing,#net:not(.putus){display:none}#net.putus{color:var(--red)}#bar{justify-content:center}#hakcipta{font-size:11px;opacity:.7;letter-spacing:.03em}#typing{overflow:hidden;text-overflow:ellipsis}
 #typing{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis}
 #net.putus{color:#ffc2b3;font-weight:600}
 footer{border-top:1px solid var(--line);padding:10px 16px;background:var(--panel)}
@@ -265,6 +266,7 @@ footer #form.isi #send{display:grid} footer #form.isi #mic,footer #form.isi #pho
 }
 html[data-teks=kecil] #log{font-size:13px}html[data-teks=kecil] .nick{font-size:13px}
 html[data-teks=besar] #log{font-size:18px}html[data-teks=besar] .nick{font-size:17px}
+#latar{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none}html[data-latar=data] #latar{display:block}html[data-latar=data] #fx,html[data-latar=data] body::before,html[data-latar=data] body::after{display:none}html[data-latar=data] body{background:#02090d}
 html.hemat #fx{display:none}html.hemat body::before,html.hemat body::after{animation:none}
 html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.stkDiam .row.sel .stk *{animation-play-state:running}
 
@@ -323,7 +325,7 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
 </head>
 <body>
 <div id="muat"></div><script src="muat.js"></script>
-<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas><script src="latar.js"></script>
 <div id="banner" hidden>Mode demo: pesan hanya ada di layar ini. Isi config.js supaya bisa dipakai bersama.</div>
 <main id="gate">
   <h1 id="gateTitle">TIC: The Inner Circle</h1>
@@ -367,7 +369,7 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
       <button type="button" id="lpStiker"><i></i>Stiker</button>
     </div>
   </footer>
-  <div id="bar"><span>main</span><span id="on">0 online</span><span id="net" role="status">terhubung</span><span id="typing"></span></div>
+  <div id="bar"><span>main</span><span id="on">0 online</span><span id="net" role="status">terhubung</span><span id="typing"></span><span id="hakcipta">&copy; 2026 HCR-Tech by alif utama</span></div>
   </div>
 </div>
 <dialog id="people" aria-label="Anggota">
@@ -399,6 +401,7 @@ html.stkDiam .stk *{animation-play-state:paused}html.stkDiam .stk:hover *,html.s
       <p class="stKet">Hanya sampai ke anggota yang sudah menyalakan notifikasi push.</p></div>
     <div data-panel="tampil"><h2>Tampilan</h2>
       <div id="bahasaSini"></div>
+      <h3>Gaya latar</h3><div class="pilih" data-set="latar"><button type="button" data-v="data">Terowongan data</button><button type="button" data-v="bintang">Bintang</button></div>
       <h3>Animasi latar</h3><p class="stKet">Matikan supaya lebih hemat baterai.</p><div class="pilih" data-set="anim"><button type="button" data-v="1">Nyala</button><button type="button" data-v="0">Mati</button></div>
       <h3>Ukuran tulisan chat</h3><div class="pilih" data-set="teks"><button type="button" data-v="kecil">Kecil</button><button type="button" data-v="sedang">Sedang</button><button type="button" data-v="besar">Besar</button></div>
       <h3>Stiker bergerak</h3><div class="pilih" data-set="stk"><button type="button" data-v="selalu">Selalu</button><button type="button" data-v="sentuh">Saat disentuh</button></div>
@@ -827,9 +830,9 @@ $('umForm').onsubmit=async e=>{
 {const m=/^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname);if(m){$('kGh').href='https://github.com/'+m[1];$('kGh').hidden=false}}
 $('gear').onclick=()=>bukaSetelan();
 $('sayaBtn').onclick=()=>S.me&&lihat(S.me);
-const SET={anim:['tic-anim','1'],teks:['tic-teks','sedang'],stk:['tic-stiker','selalu']};
+const SET={latar:['tic-latar','data'],anim:['tic-anim','1'],teks:['tic-teks','sedang'],stk:['tic-stiker','selalu']};
 const ambil=k=>{try{return localStorage.getItem(SET[k][0])||SET[k][1]}catch{return SET[k][1]}};
-function terapkan(){const h=document.documentElement;h.classList.toggle('hemat',ambil('anim')==='0');h.dataset.teks=ambil('teks');h.classList.toggle('stkDiam',ambil('stk')==='sentuh')}
+function terapkan(){const h=document.documentElement;h.classList.toggle('hemat',ambil('anim')==='0');h.dataset.teks=ambil('teks');h.dataset.latar=ambil('latar');h.classList.toggle('stkDiam',ambil('stk')==='sentuh')}
 function gambarPilih(){for(const g of document.querySelectorAll('.pilih[data-set]'))for(const b of g.children)b.classList.toggle('on',b.dataset.v===ambil(g.dataset.set))}
 for(const g of document.querySelectorAll('.pilih[data-set]'))for(const b of g.children)b.onclick=()=>{try{localStorage.setItem(SET[g.dataset.set][0],b.dataset.v)}catch{}terapkan();gambarPilih()};
 terapkan();
@@ -1137,7 +1140,7 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
   const dot=any=>({x:Math.random()*w,y:any?Math.random()*h:h+10,r:.7+Math.random()*1.6,v:12+Math.random()*26,p:Math.random()*6.3});
   const fit=()=>{const k=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*k;c.height=h*k;x.setTransform(k,0,0,k,0,0);dots=Array.from({length:Math.min(70,Math.round(w*h/13000)+12)},()=>dot(true))};
   const draw=t=>{
-    requestAnimationFrame(draw);if(t-last<32||document.documentElement.classList.contains('hemat'))return;
+    requestAnimationFrame(draw);if(t-last<32||document.documentElement.classList.contains('hemat')||document.documentElement.dataset.latar==='data')return;
     const dt=Math.min(.1,(t-last)/1000);last=t;x.clearRect(0,0,w,h);
     dots.forEach((d,i)=>{
       d.y-=d.v*dt;d.x+=Math.sin(t/1400+d.p)*10*dt;if(d.y<-10)d=dots[i]=dot(false);
